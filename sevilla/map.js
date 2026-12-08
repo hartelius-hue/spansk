@@ -17,16 +17,20 @@ function update(){
 }
 level.onchange=()=>{save(journeyKey,{passes:{},words:{},...read(journeyKey,{}),age:level.selectedIndex});update()};
 $('motion').onclick=()=>{paused=!paused;save('holaluna-kort-pause',paused);update()};
-function addMarker(i,icon,label,style,moving){
-  const b=document.createElement('button');b.className=moving?'walker':'pin';b.setAttribute('aria-label',label);
-  const mark=document.createElement('span');
-  if(moving){const figure=document.createElement('img');figure.src=icon+'.png';figure.alt='';mark.append(figure)}else mark.textContent=icon;
-  b.append(mark);b.style.cssText=style;
-  b.onclick=()=>{history.pushState(null,'','#sted-'+(i+1));openPlace(i);if(moving)play('dialog',1)};
-  $('map').append(b);
+function enterStop(i,hear=false){
+  history.pushState(null,'','#sted-'+(i+1));openPlace(i);if(hear)sequence();
 }
-places.forEach((p,i)=>addMarker(i,i+1,p.name,'left:'+coords[i][0]+'%;top:'+coords[i][1]+'%',false));
-[[1,'miso','Katten Miso',34,48,57,45],[3,'pepo','Anden Pepo',8,91,29,92],[0,'paco','Paco på vej til bageriet',11,51,27,48]].forEach(([i,icon,name,x,y,end,bottom])=>addMarker(i,icon,name,'--x:'+x+'%;--y:'+y+'%;--end:'+end+'%;--bottom:'+bottom+'%;animation-delay:-'+i+'s',true));
+places.forEach((place,i)=>{
+  const pin=document.createElement('button');pin.className='pin';pin.setAttribute('aria-label',place.name);
+  pin.textContent=i+1;pin.style.left=coords[i][0]+'%';pin.style.top=coords[i][1]+'%';
+  pin.onclick=()=>enterStop(i);$('map').append(pin);
+});
+bringSevillaToLife($('map'),i=>enterStop(i,true));
+$('zoom').onclick=()=>{
+  const enlarged=$('viewport').classList.toggle('enlarged');
+  $('zoom').setAttribute('aria-pressed',String(enlarged));
+  $('zoom').textContent=enlarged?'Vis hele kortet':'Se kortet tæt på';
+};
 function stop(){clearTimeout(timer);LunaLyd.stop();document.querySelectorAll('.line.active').forEach(b=>b.classList.remove('active'))}
 function play(kind,n,after,speed=1){stop();if(kind==='dialog')$('line'+n)?.classList.add('active');LunaLyd.play('lyd/'+current+'-'+kind+'-'+n+'.mp3',speed,()=>{$('feedback').textContent='Lyden kunne ikke starte. Tryk for at lytte igen.'},()=>{if(kind==='dialog')$('line'+n)?.classList.remove('active');after?.()})}
 function sequence(n=0){play('dialog',n,()=>{if(n<2)timer=setTimeout(()=>sequence(n+1),400)})}
