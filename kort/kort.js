@@ -1,4 +1,5 @@
 const root = document.getElementById('cards');
+try { const a=JSON.parse(localStorage.getItem('holaluna-rejse-v1'))?.age; document.body.dataset.age=[0,1,2,3].includes(a)?a:0; } catch {}
 const colors = [
   ['#fde3b0','#b56b38'],['#e3ebcd','#608154'],['#e6dcef','#8e6f97'],
   ['#ffdcd0','#bd7058'],['#e4edcc','#718446'],['#f5debd','#a1784b'],
@@ -27,17 +28,17 @@ function art(i) {
   return '<span class="illustration" aria-hidden="true" style="--x:'+ (i % 5 * 25) +'%;--y:'+ (Math.floor(i / 5) * 100) +'%"></span>';
 }
 function paint(t) {
-  return '--sprite:url(billeder/'+(t+1)+'.webp);--tint:'+colors[t][0]+';--rim:'+colors[t][1];
+  return '--scene-x:'+ (t%3*50) +'%;--scene-y:'+ (Math.floor(t/3)*100/3) +'%;--sprite:url(billeder/'+(t+1)+'.webp);--tint:'+colors[t][0]+';--rim:'+colors[t][1];
 }
 function route(t,i) { return '#'+(t+1)+'/'+(i+1); }
 function shelf() {
   root.innerHTML = '<section class="intro"><div><span class="eyebrow">Peg og lyt med Luna</span><h1>Mine første <em>120 spanske ord</em></h1><p>Begynd med noget, du kender. Tryk på et billede, lyt til Luna, og sig ordet sammen.</p></div><img src="../plaza.webp" alt="Luna ved appelsinboden i Spanien"></section><div class="listHead"><h2>Vælg en bunke kort</h2></div><div class="shelf">'+wordThemes.map((v,t)=>
-    '<a class="deck" style="'+paint(t)+'" href="'+route(t,0)+'"><span class="objects">'+art(1)+art(0)+art(2)+'</span><strong>'+v.da+'</strong><small lang="es">'+v.es+'</small></a>').join('')+'</div>';
+    '<a class="deck" style="'+paint(t)+'" href="'+route(t,0)+'"><span aria-hidden="true" class="deckScene"></span><span class="objects">'+art(1)+art(0)+art(2)+'</span><strong>'+v.da+'</strong><small lang="es">'+v.es+'</small></a>').join('')+'</div>';
   root.querySelectorAll('.deck').forEach(a=>a.onclick=()=>{pendingPlay=true});
 }
 function card(t,i) {
   const theme = wordThemes[t], word = theme.words[i];
-  root.innerHTML = '<a class="crumb" href="#">‹ Alle billedkort</a><section class="study" style="'+paint(t)+'"><div><button id="picture" class="display" aria-label="Hør '+word[0]+'">'+art(i)+'<span class="spanish" lang="es">'+word[0]+'</span><span class="danish">'+word[1]+'</span><span class="soundtag">♫ Hør ordet</span></button><div class="move"><button id="prev">‹ Forrige</button><span>Kort '+(i+1)+' af 10</span><button id="next">Næste ›</button></div></div><div><span class="eyebrow" lang="es">'+theme.es+'</span><h1>'+theme.da+'</h1><p>Tryk på det store kort for at høre ordet igen. Vil du finde et andet? Peg på et af de små billeder.</p><div class="bank">'+theme.words.map((w,j)=>'<button class="sample" aria-current="'+(i===j)+'" aria-label="'+w[1]+'"><span hidden>'+w[1]+'</span>'+art(j)+'</button>').join('')+'</div><p><button id="slow">♫ Lyt langsomt</button></p><p id="status" role="status" class="status"></p></div></section>';
+  root.innerHTML = '<a class="crumb" href="#">‹ Alle billedkort</a><section class="study" style="'+paint(t)+'"><div><button id="picture" class="display" aria-label="Hør '+word[0]+'">'+art(i)+'<span class="spanish" lang="es">'+word[0]+'</span><span class="danish">'+word[1]+'</span><span class="soundtag">♫ Hør ordet</span></button><div class="move"><button id="prev">‹ Forrige</button><span>Kort '+(i+1)+' af 10</span><button id="next">Næste ›</button></div></div><div class="themeNotes"><div class="deckScene" aria-hidden="true"></div><span class="eyebrow" lang="es">'+theme.es+'</span><h1>'+theme.da+'</h1><p>Tryk på det store kort for at høre ordet igen. Vil du finde et andet? Peg på et af de små billeder.</p><div class="bank">'+theme.words.map((w,j)=>'<button class="sample" aria-current="'+(i===j)+'" aria-label="'+w[1]+'"><span hidden>'+w[1]+'</span>'+art(j)+'</button>').join('')+'</div><p><button id="slow">♫ Lyt langsomt</button></p><p id="status" role="status" class="status"></p></div></section>';
   function select(j) {
     if(j===i) { say(t,i); return; }
     pendingPlay = true;
