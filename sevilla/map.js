@@ -10,6 +10,7 @@ level.selectedIndex=Math.min(3,Math.max(0,Number(read(journeyKey,{}).age)||0));
 let current=-1,timer,paused=read('holaluna-kort-pause',matchMedia('(prefers-reduced-motion: reduce)').matches);
 const key=i=>level.selectedIndex+'-'+i;
 function update(){
+  windowRadio.sync();
   document.body.dataset.age=level.selectedIndex;
   $('stops').innerHTML=places.map((p,i)=>'<a href="#sted-'+(i+1)+'">'+(i+1)+'. '+p.name+'<small lang="es">'+p.es+'</small>'+(progress[key(i)]?' ✓ Klaret':'')+'</a>').join('');
   $('map').classList.toggle('paused',paused||dialog.open);

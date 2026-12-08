@@ -27,3 +27,10 @@ header nav,.opening,.controls{display:flex;flex-wrap:wrap;align-items:center;gap
 .map.paused *,.resident:focus-visible,.resident:focus-visible *{animation-play-state:paused!important}
 @media (hover:hover){.resident:hover,.resident:hover *{animation-play-state:paused}}
 @media(max-width:600px){.resident .facing{width:88%}.pin{font-size:1rem;background:#913727e8}}
+#windowRadio{position:absolute;z-index:2;left:22%;top:12%;transform:translate(-50%,-92%);display:grid;align-content:end;justify-items:center;width:5.8%;min-width:44px;min-height:44px;border:0;border-radius:6px;padding:0;background:transparent;touch-action:manipulation}
+#windowRadio svg{width:100%;height:auto;filter:drop-shadow(0 1px 1px #58391f88)}
+#windowRadio[aria-pressed=true] .lamp{fill:#fff197;filter:drop-shadow(0 0 2px #fff080)}
+#radioSwitch[aria-pressed=true]{background:var(--ink);color:#fffaf0}
+#radioStatus{margin:.25rem 0 1rem;color:var(--ink)}#radioStatus:empty{display:none}
+
+@media(max-width:600px){#windowRadio{top:max(12%,42px)}}
