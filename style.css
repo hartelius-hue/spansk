@@ -30,3 +30,5 @@ dialog[data-city="3"] .wordTile{border-radius:38px 38px 8px 8px;border-bottom:6p
 dialog[data-city="4"] .wordTile{background:repeating-linear-gradient(to top,transparent 0 4px,#dbcfd7 4px 5px) bottom/100% 23px no-repeat,#fffaeb}
 dialog[data-task="4"] #micBox{padding:10px 14px;border:1px solid var(--place-ink);border-left:6px solid var(--place-ink);border-radius:12px}
 .wordTile.seen::after{content:'✓';margin-left:.3em;color:#286037}
+
+header{flex-wrap:wrap}header nav{display:flex;align-items:center;flex-wrap:wrap}

@@ -8,10 +8,10 @@ let age=read('holaluna-rejse-v1',{}).age??0;
 if(!Number.isInteger(age)||!labels[age])age=0;
 let stamps=read('holaluna-fester-v1',{}),city=0,phase=0,round=0,targets=[],seen=new Set(),audio,rec,stream,url,epoch=0;
 const f=()=>festivals[city],words=()=>f().words.slice(0,age+2),stamp=(i=city)=>age+'-'+i;
-const stopAudio=()=>{audio?.pause();audio=null};
+const stopAudio=()=>LunaLyd.stop();
 function clean(){epoch++;stopAudio();if(rec?.state==='recording')rec.stop();stream?.getTracks().forEach(t=>t.stop());stream=null;if(url)URL.revokeObjectURL(url);url=null}
 function message(t){if($('msg'))$('msg').textContent=t}
-function play(kind,i,speed=1){stopAudio();const a=new Audio('lyd/'+city+'-'+kind+'-'+i+'.mp3');audio=a;a.playbackRate=speed;a.preservesPitch=true;a.play().catch(e=>{if(a===audio&&e.name!=='AbortError')message('Tryk på lydknappen igen for at høre ordene.')})}
+function play(kind,i,speed=1){if(rec?.state==='recording')rec.stop();LunaLyd.play('lyd/'+city+'-'+kind+'-'+i+'.mp3',speed,()=>message('Tryk på lydknappen igen for at høre ordene.'))}
 function shuffle(items){const a=[...items];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function ageBar(){return '<div class="tracks">'+labels.map((v,i)=>'<button data-track="'+i+'" aria-pressed="'+(age===i)+'">'+v+'<small>'+levels[i]+'</small></button>').join('')+'</div>'}
 function bindAges(){root.querySelectorAll('[data-track]').forEach(b=>b.onclick=()=>{age=Number(b.dataset.track);try{const travel=read('holaluna-rejse-v1',{passes:{},words:{}});travel.age=age;localStorage.setItem('holaluna-rejse-v1',JSON.stringify(travel))}catch{}route();root.querySelector('[data-track="'+age+'"]').focus()})}

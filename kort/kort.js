@@ -9,21 +9,8 @@ const colors = [
 let playing = null;
 let pendingPlay = false;
 let openTheme = null;
-function stopSound() {
-  if (playing) { playing.pause(); playing = null; }
-}
-function say(theme, item, speed = 1) {
-  stopSound();
-  const clip = new Audio('lyd/' + (theme + 1) + '-' + (item + 1) + '.mp3');
-  playing = clip;
-  clip.playbackRate = speed;
-  clip.preservesPitch = true;
-  const status = document.getElementById('status');
-  status.textContent = '';
-  clip.play().catch(error => {
-    if (playing === clip && error.name !== 'AbortError') status.textContent = 'Tryk på billedet for at høre ordet igen.';
-  });
-}
+function stopSound(){LunaLyd.stop()}
+function say(theme,item,speed=1){LunaLyd.play('lyd/'+(theme+1)+'-'+(item+1)+'.mp3',speed,()=>{const status=document.getElementById('status');if(status)status.textContent='Tryk på billedet for at høre ordet igen.'})}
 function art(i) {
   return '<span class="illustration" aria-hidden="true" style="--x:'+ (i % 5 * 25) +'%;--y:'+ (Math.floor(i / 5) * 100) +'%"></span>';
 }

@@ -6,8 +6,8 @@ const names=()=>[...localTasks[cityId],c()[5],'Lunas mikrofon','Billedet til rej
 function save(){try{localStorage.setItem(storageKey,JSON.stringify(data))}catch{}}
 function mix(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function note(t){if($('msg'))$('msg').textContent=t}
-function hush(){sound++;audio?.pause();window.speechSynthesis?.cancel()}
-function say(t,lang='es',rate=1){hush();const id=sound;function clip(){if(id!==sound)return;audio=new Audio(clips[t]);audio.playbackRate=rate;audio.play().catch(e=>{if(id===sound&&e.name!=='AbortError')note('Tryk på lydknappen igen.')})}const voice=window.speechSynthesis?.getVoices().find(v=>v.localService&&v.lang.toLowerCase().startsWith(lang));if(!voice){clip();return}const u=new SpeechSynthesisUtterance(t);u.voice=voice;u.lang=voice.lang;u.rate=.88*rate;u.onerror=clip;speechSynthesis.speak(u)}
+function hush(){LunaLyd.stop()}
+function say(t,lang='es',rate=1){if(rec?.state==='recording')rec.stop();LunaLyd.play(clips[t],rate,()=>note('Tryk på lydknappen igen for at høre ordene.'))}
 function clean(){session++;hush();cancelGame?.();cancelGame=null;if(rec?.state==='recording')rec.stop();media?.getTracks().forEach(t=>t.stop());media=null;if(url)URL.revokeObjectURL(url);url=null}
 dialog.onclose=()=>{if(!dialog.open)clean()};
 function modal(title,html,hint){clean();const intro=title==='Mød din rejsemakker';dialog.style.cssText=cityPaint(cityId);dialog.dataset.city=cityId;dialog.dataset.task=intro?'guide':mission;panel.innerHTML='<div class="sceneHead"><div class="top"><span class="meta">'+(intro?'HolaLuna':c()[0]+' · '+cityStyles[cityId][2])+'</span><button id="close">Luk ×</button></div><h2 tabindex="-1">'+title+'</h2></div>'+(hint?'<div class="helper"><img src="luna.webp" alt="Luna"><span>'+hint+'</span><button id="hint" aria-label="Hør Lunas hjælp">♫</button></div>':'')+html+'<p class="msg" role="status" id="msg"></p>';if(!dialog.open)dialog.showModal();$('close').onclick=()=>dialog.close();if(hint)$('hint').onclick=()=>say(hint,'da');panel.querySelector('h2').focus()}
@@ -41,6 +41,7 @@ function progressMarks(count) {
 function town(){
  const count=passed().length;
  main.innerHTML='<button id="back" class="back">‹ Hele rejsen</button><section class="cityPage" style="'+cityPaint(cityId)+'"><div class="cityHero"><div><span class="eyebrow">Stop '+(cityId+1)+' · '+ages[age()]+'</span><h1>'+c()[0]+'</h1><h2>'+c()[1]+'</h2><p>'+c()[3]+'</p><div class="row"><button id="story">♫ Hør fortællingen</button><button class="primary" id="begin">'+(count===6?'Spil igen':'Næste mission')+'</button></div></div><figure><img src="town'+cityId+'.webp" alt=""><figcaption lang="es">'+cityStyles[cityId][2]+'</figcaption></figure></div><div class="heading"><h2>Missioner i '+c()[0]+'</h2><span class="meta">'+count+' af 6 klaret</span></div><div class="missions">'+names().map((n,i)=>'<button class="mission" data-m="'+i+'" '+(i===5&&count<5?'disabled':'')+'><span class="missionIcon" aria-hidden="true">'+missionIcons[i]+'</span><span class="missionText"><span class="eyebrow">'+(passed().includes(i)?'✓ Klaret':'Mission '+(i+1))+'</span><b>'+n+'</b></span></button>').join('')+'</div><p class="hint">Når du har klaret de fem første missioner, kan du finde billedet til rejsebogen.</p></section>';
+ if(cityId===4){const a=document.createElement('a');a.className='cardsLink';a.href='./sevilla/';a.textContent='Gå på opdagelse på Sevilla-kortet';main.querySelector('.cityHero .row').append(a)}
  main.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>start(+b.dataset.m));
  $('begin').onclick=()=>start(next());$('back').onclick=()=>render('home');$('story').onclick=()=>say(c()[3],'da')
 }
