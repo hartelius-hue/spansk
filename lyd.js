@@ -32,7 +32,7 @@ window.LunaLyd = (() => {
     if (!path) { onError(); return; }
     const token = generation;
     requested = speed < 1 ? .82 : 1;
-    player.src = path + (path.includes('?') ? '&' : '?') + 'lyd=tydelig1';
+    player.src = path + (path.includes('?') ? '&' : '?') + 'lyd=luna2';
     player.preservesPitch = true;
     player.playbackRate = Math.min(requested, careful ? .84 : 1);
     let reported=false;

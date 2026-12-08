@@ -6,6 +6,7 @@ const journeyKey='holaluna-rejse-v1', progress=read('holaluna-sevilla',{}), draf
 const coords=[[18,32],[50,29],[84,34],[20,73],[51,72],[84,75]];
 const clues=[[2,0],[2,1],[0,0],[1,1],[2,1],[0,0]];
 const level=$('level');
+Array.from(level.options).forEach((o,i)=>o.textContent=o.textContent.split(' · ')[0]+' · '+ageTracks[i]);
 level.selectedIndex=Math.min(3,Math.max(0,Number(read(journeyKey,{}).age)||0));
 let current=-1,timer,paused=read('holaluna-kort-pause',matchMedia('(prefers-reduced-motion: reduce)').matches);
 const key=i=>level.selectedIndex+'-'+i;
@@ -41,6 +42,7 @@ function exercise(p,i){
   const age=level.selectedIndex,zone=$('exercise'),target=Math.floor(Math.random()*2),[line,word]=clues[i];
   const prompt=['Hør ordet. Kan du pege på billedet?','Lyt til replikken. Hvad taler de om?','Hvad betyder Lunas sidste replik?',p.prompt][age];
   zone.innerHTML='<h3>Din tur</h3><p>'+prompt+'</p><div class="controls" id="answers"></div>';
+  $('answers').before(instructionButton(age===3?'sted'+i:'se'+age,'Hør opgaven',stop));
   if(age===3){
     zone.insertAdjacentHTML('beforeend','<label for="reply">Din replik på spansk</label><textarea id="reply" lang="es"></textarea><details><summary>Hør et forslag</summary><p lang="es">'+p.example+'</p><button id="example">▶ Lyt</button></details>');
     $('reply').value=drafts[i]||'';$('reply').oninput=()=>{drafts[i]=$('reply').value;save('holaluna-sevilla-tekst',drafts)};

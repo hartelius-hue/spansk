@@ -21,11 +21,17 @@ function route(t,i) { return '#'+(t+1)+'/'+(i+1); }
 function shelf() {
   root.innerHTML = '<section class="intro"><div><span class="eyebrow">Peg og lyt med Luna</span><h1>Mine første <em>120 spanske ord</em></h1><p>Begynd med noget, du kender. Tryk på et billede, lyt til Luna, og sig ordet sammen.</p></div><img src="../plaza.webp" alt="Luna ved appelsinboden i Spanien"></section><div class="listHead"><h2>Vælg en bunke kort</h2></div><div class="shelf">'+wordThemes.map((v,t)=>
     '<a class="deck" style="'+paint(t)+'" href="'+route(t,0)+'"><span aria-hidden="true" class="deckScene"></span><span class="objects">'+art(1)+art(0)+art(2)+'</span><strong>'+v.da+'</strong><small lang="es">'+v.es+'</small></a>').join('')+'</div>';
+  root.querySelector('.intro>div').append(instructionButton('kort','Hør Luna'));
   root.querySelectorAll('.deck').forEach(a=>a.onclick=()=>{pendingPlay=true});
 }
 function card(t,i) {
   const theme = wordThemes[t], word = theme.words[i];
   root.innerHTML = '<a class="crumb" href="#">‹ Alle billedkort</a><section class="study" style="'+paint(t)+'"><div><button id="picture" class="display" aria-label="Hør '+word[0]+'">'+art(i)+'<span class="spanish" lang="es">'+word[0]+'</span><span class="danish">'+word[1]+'</span><span class="soundtag">♫ Hør ordet</span></button><div class="move"><button id="prev">‹ Forrige</button><span>Kort '+(i+1)+' af 10</span><button id="next">Næste ›</button></div></div><div class="themeNotes"><div class="deckScene" aria-hidden="true"></div><span class="eyebrow" lang="es">'+theme.es+'</span><h1>'+theme.da+'</h1><p>Tryk på det store kort for at høre ordet igen. Vil du finde et andet? Peg på et af de små billeder.</p><div class="bank">'+theme.words.map((w,j)=>'<button class="sample" aria-current="'+(i===j)+'" aria-label="'+w[1]+'"><span hidden>'+w[1]+'</span>'+art(j)+'</button>').join('')+'</div><p><button id="slow">♫ Lyt langsomt</button></p><p id="status" role="status" class="status"></p></div></section>';
+  const notes=root.querySelector('.themeNotes');
+  notes.append(instructionButton('kort','Hør opgaven'));
+  const print=document.createElement('button');print.textContent='Print de ti billedkort';print.onclick=()=>window.print();notes.append(print);
+  const sheet=document.createElement('section');sheet.className='printDeck';sheet.style.cssText=paint(t);
+  sheet.innerHTML='<h1>'+theme.da+'</h1><div>'+theme.words.map((w,j)=>'<article>'+art(j)+'<strong lang="es">'+w[0]+'</strong><span>'+w[1]+'</span></article>').join('')+'</div>';root.append(sheet);
   function select(j) {
     if(j===i) { say(t,i); return; }
     pendingPlay = true;

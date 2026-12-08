@@ -32,3 +32,19 @@ dialog[data-task="4"] #micBox{padding:10px 14px;border:1px solid var(--place-ink
 .wordTile.seen::after{content:'✓';margin-left:.3em;color:#286037}
 
 header{flex-wrap:wrap}header nav{display:flex;align-items:center;flex-wrap:wrap}
+.menuButton,.printDeck{display:none}
+header #siteMenu{gap:0}header #siteMenu a,header #siteMenu button{padding-inline:8px;font-size:.94rem}
+body[data-age="3"] h1{font-family:Georgia,serif;letter-spacing:-.045em}
+.hero{position:relative;grid-template-columns:52% 48%;margin-block:14px}.hero .copy{padding:clamp(16px,2.4vw,32px)}
+.hero h1{font-size:clamp(2.4rem,4vw,3.8rem);margin:.04em 0;line-height:1}.hero h1 span{white-space:nowrap}.hero h1 em{display:block}
+.hero .copy p{margin:.5em 0 .65em;max-width:48ch}.hero>img{position:absolute;inset:0 0 0 auto;width:48%;height:100%;object-fit:cover;object-position:67% 49%}
+.reyesLink{display:block;width:fit-content;color:var(--red);font-weight:700;margin:5px 0 0;text-decoration:underline;text-underline-offset:3px}
+main[data-page="home"] h2{margin-block:12px 8px}main[data-page="home"] .heading{margin-top:5px}
+.stampCard .progressMarks{gap:3px;flex-wrap:wrap}.stampCard .progressMarks i{width:12px;height:12px}
+button.listenHelp{min-height:48px;color:#234b4d;background:#fff2c9;border:2px solid #aa7339;border-radius:12px;padding:8px 14px;font-weight:720;margin:4px 4px 8px 0}
+.album,.paperPlay{background:#fffaf0;border:1px solid #cabf9d;border-radius:18px;padding:clamp(16px,3vw,32px);margin:18px 0}.album>div,.examples{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:10px}.album figure,.examples figure{margin:0}.album figure>span,.album img{display:grid;place-items:center;width:100%;height:85px;object-fit:cover;border:2px dashed #9f8f75;border-radius:7px;background:#f4ead6;color:#968369;font-size:2rem}.album figcaption,.examples figcaption{font-weight:650}.album button{margin-top:14px}.examples img{display:block;width:100%;border-radius:8px}.adults p{max-width:67ch}.paperPlay{display:flex;align-items:center;gap:1.2rem}.paperPlay img{width:23%;border-radius:10px}
+@media(min-width:701px){body .intro,body .leadFest,body .scene{position:relative}body .intro>img,body .leadFest>img,body .scene>img{position:absolute;inset:0 0 0 auto;height:100%;max-height:none;min-height:0;width:50%;object-fit:cover}body .intro>img{width:46.5%}}
+@media(max-width:900px){header .menuButton{display:inline-flex}body header{justify-content:space-between}header #siteMenu{display:none;width:100%;padding-block:5px}header #siteMenu.expanded{display:flex;flex-wrap:wrap}}
+@media(max-width:650px){.hero{grid-template-columns:1fr}.hero>img{position:static;width:100%;height:140px}.helper{flex-wrap:wrap}.helper span{flex:1;min-width:120px}.helper button.listenHelp{margin-left:0}.stampCard .progressMarks{gap:2px}.stampCard .progressMarks i{width:10px;height:10px}}
+@media print{body{background:white!important;color:#172e32}body:has(.album) header,body:has(.album) footer,.album button,.passCover,.ticket button,.wordPocket,.passportID img{display:none!important}.passportBook{display:block!important;box-shadow:none}.stampBook{display:grid!important;grid-template-columns:repeat(5,1fr)!important}.stampCard{break-inside:avoid}.album{break-inside:avoid}.progressMarks .filled{print-color-adjust:exact}.album>div{grid-template-columns:repeat(5,1fr)}}
+@media(min-width:920px){main[data-page="home"]>h2{display:inline-block;font-size:1.75rem;margin-right:18px;vertical-align:middle}main[data-page="home"]>.tracks{display:inline-flex;vertical-align:middle}main[data-page="home"] .copy{padding:18px 30px}.hero h1{font-size:clamp(2.4rem,3.8vw,3.3rem)}main[data-page="home"] .card img{height:102px}}
