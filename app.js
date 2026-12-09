@@ -69,11 +69,55 @@ function finish(){const p=passed();if(!p.includes(mission))p.push(mission);data.
 function tile(w){const b=document.createElement('button');b.setAttribute('aria-label',w[1]);b.className='wordTile';b.innerHTML='<b aria-hidden="true">'+w[0]+'</b>'+(age()>1?w[1]:'');return b}
 function start(i){mission=i;if(i===0)explore();else if(i===3)game();else if(i===4)talk();else quiz()}
 function explore(){const pool=words(),seen=new Set();modal(names()[0],'<div id="options" class="tiles"></div><p class="word" id="word">…</p><button class="primary" id="done" disabled>Find alle billederne</button>',hints[0]);pool.forEach(w=>{const b=tile(w);b.onclick=()=>{say(w[2]);mark(w);seen.add(w);b.classList.add('seen');$('word').textContent=w[2]+' · '+w[1];note(seen.size+' af '+pool.length+' fundet');if(seen.size===pool.length){$('done').disabled=false;$('done').textContent='Videre med Luna'}};$('options').append(b)});$('done').onclick=finish;say(hints[0],'da')}
-function touchDrag(b,drop){let pos,skip=false;b.draggable=true;b.ondragstart=e=>e.dataTransfer.setData('text/plain',b.dataset.id);b.onpointerdown=e=>{if(e.pointerType==='mouse')return;pos=[e.clientX,e.clientY];b.setPointerCapture(e.pointerId)};b.onpointermove=e=>{if(!pos)return;const x=e.clientX-pos[0],y=e.clientY-pos[1];if(Math.abs(x)+Math.abs(y)>8){skip=true;b.style.transform='translate('+x+'px,'+y+'px)';b.style.zIndex=2}};b.onpointerup=e=>{pos=null;b.style.transform='';b.style.zIndex='';if(skip){const r=$('bag').getBoundingClientRect();if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)drop();setTimeout(()=>skip=false,0)}};b.onpointercancel=()=>{pos=null;skip=false;b.style.transform='';b.style.zIndex=''};b.addEventListener('click',e=>{if(skip)e.stopImmediatePropagation()},true)}
+function bindBagDrag(tile, bag, drop) {
+  let start, dragged=false;
+  tile.classList.add('packable');
+  const inside = e => {
+    const rect=bag.getBoundingClientRect();
+    return e.clientX>=rect.left && e.clientX<=rect.right && e.clientY>=rect.top && e.clientY<=rect.bottom;
+  };
+  function reset() {
+    start=null;
+    tile.style.transform='';
+    tile.classList.remove('dragging');
+    bag.classList.remove('ready');
+  }
+  tile.onpointerdown=e=>{
+    if(!e.isPrimary || e.button!==0 || tile.disabled)return;
+    dragged=false;
+    start={x:e.clientX,y:e.clientY,id:e.pointerId};
+    tile.setPointerCapture(e.pointerId);
+  };
+  tile.onpointermove=e=>{
+    if(start?.id!==e.pointerId)return;
+    const dx=e.clientX-start.x,dy=e.clientY-start.y;
+    if(!dragged && Math.hypot(dx,dy)<6)return;
+    dragged=true;
+    tile.classList.add('dragging');
+    tile.style.transform='translate('+dx+'px,'+dy+'px)';
+    bag.classList.toggle('ready',inside(e));
+  };
+  tile.onpointerup=e=>{
+    if(start?.id!==e.pointerId)return;
+    const landed=dragged && inside(e);
+    reset();
+    if(landed)drop();
+  };
+  tile.onlostpointercapture=tile.onpointercancel=reset;
+  tile.addEventListener('click',e=>{
+    if(dragged && e.detail!==0){e.stopImmediatePropagation();e.preventDefault();}
+    dragged=false;
+  },true);
+}
 function quiz(){const bag=mission===2,recall=mission===5,old=recall&&cityId?cities[cityId-1][11].slice(0,2):[],pool=[...words(),...old],qs=mix(words()).slice(0,age()+2);if(old.length)qs[0]=mix(old)[0];let i=0;
  function round(){const w=qs[i],line=age()>1&&!bag?w[3]:w[2],opts=mix([w,...mix(pool.filter(v=>v!==w)).slice(0,age()?2:1)]);let picked,locked=false;modal(names()[mission],'<p class="meta">Spor '+(i+1)+' af '+qs.length+'</p><div class="row"><button id="listen">♫ Lyt igen</button><button id="slow">Lyt langsomt</button></div><div class="tiles" id="options"></div>'+(bag?'<button id="bag" class="bag">🎒 Læg i tasken</button>':'')+'<details><summary>Vis ordene</summary><span lang="es">'+line+'</span></details><button id="ok" hidden class="primary">Videre</button>',hints[mission]);
- function answer(j){if(locked||!opts[j])return;if(opts[j]!==w){note('Lyt igen, og prøv det andet billede.');say(line);return}locked=true;mark(w);note('Ja! '+w[2]+' · '+w[1]);$('ok').hidden=false;$('ok').focus()}
- opts.forEach((v,j)=>{const b=tile(v);b.dataset.id=j;b.onclick=()=>{if(locked)return;if(!bag)return answer(j);picked=j;[...$('options').children].forEach(x=>x.classList.toggle('selected',x===b));note('Tryk nu på tasken.')};if(bag)touchDrag(b,()=>answer(j));$('options').append(b)});if(bag){$('bag').onclick=()=>picked===undefined?note('Vælg først et billede.'):answer(picked);$('bag').ondragover=e=>e.preventDefault();$('bag').ondrop=e=>{e.preventDefault();const s=e.dataTransfer.getData('text/plain');if(/^\d+$/.test(s))answer(+s)}}
+ function answer(j){if(locked||!opts[j])return;if(opts[j]!==w){note('Lyt igen, og prøv det andet billede.');say(line);return}locked=true;if(bag){
+ const target=$('bag');target.classList.remove('ready');target.classList.add('packed');
+ target.textContent='🎒 '+w[0]+' '+w[2]+' er i tasken';
+ const tiles=$('options').children;for(const item of tiles)item.disabled=true;
+ tiles[j].hidden=true;
+ }mark(w);note('Ja! '+w[2]+' · '+w[1]);$('ok').hidden=false;$('ok').focus()}
+ opts.forEach((v,j)=>{const b=tile(v);b.dataset.id=j;b.onclick=()=>{if(locked)return;if(!bag)return answer(j);picked=j;[...$('options').children].forEach(x=>x.classList.toggle('selected',x===b));note('Tryk nu på tasken.')};if(bag)bindBagDrag(b,$('bag'),()=>answer(j));$('options').append(b)});if(bag){$('bag').onclick=()=>{if(!locked){if(picked===undefined)note('Vælg først et billede.');else answer(picked)}}}
  $('listen').onclick=()=>say(line);$('slow').onclick=()=>say(line,'es',.75);$('ok').onclick=()=>{if(++i<qs.length)round();else if(recall&&age()>1)sentence(w[3]);else finish()};say(line)}round()}
 function sentence(line){const parts=line.replace(/[.?!]/g,'').split(' ');let i=0,opts=mix(parts);if(opts.join(' ')===parts.join(' '))opts.push(opts.shift());modal('Sæt ord på billedet','<p>Hør sætningen, og tryk ordene på plads.</p><button id="listen">♫ Hør sætningen</button><p class="word" id="built">…</p><div class="tiles" id="options"></div><button hidden id="done" class="primary">Sæt billedet i bogen</button>');panel.querySelector('.sceneHead').after(instructionButton('byg'));for(const t of opts){const b=document.createElement('button');b.textContent=t;b.onclick=()=>{if(parts[i]!==t){note('Hvilket ord kommer nu? Lyt gerne igen.');return}b.disabled=true;$('built').textContent=parts.slice(0,++i).join(' ');note('');if(i===parts.length){$('built').textContent=line;$('done').hidden=false}};$('options').append(b)}$('listen').onclick=()=>say(line);$('done').onclick=finish;say(line)}
 function game(){const kind=c()[6],young=age()===0,platform=kind===2,heights=[3,3,2,2,1,1,2],map=kind===1?['.......','###.###','.......','.#####.','.......']:['.......','.##.##.','.......','.#.#.#.','.......'];
