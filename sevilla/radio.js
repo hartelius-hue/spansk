@@ -21,7 +21,7 @@ const windowRadio = (() => {
   }
   function sync() {
     const ticket = ++attempt;
-    if (!switchedOn || lesson.open || document.hidden) {
+    if (!switchedOn || lesson.open || document.getElementById('map').classList.contains('telling') || document.hidden) {
       song.pause();
       return;
     }
