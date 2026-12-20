@@ -1,0 +1,29 @@
+<!doctype html><html lang="da"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Tal med Luna og Mateo · HolaLuna</title>
+<link rel="stylesheet" href="style.css">
+<header><a href="../">☀ HolaLuna</a><button id="leave" hidden>← Skift underviser</button><span id="age"></span></header>
+<main>
+<section id="gate"><h1>Hvem rejser med?</h1><p>Samtalerummet er til de to ældste grupper. Vælg din gruppe på forsiden.</p><a href="../">Til HolaLuna →</a></section>
+<section id="choose" hidden>
+<small>SEVILLA &nbsp; / &nbsp; SAMTALERUMMET</small>
+<h1>Hvem vil du tale med?</h1>
+<div class="opts"><label>Mit spansk<select id="level"><option>Første ord</option><option>A1 · Korte sætninger</option><option>A2 · Fortæl mere</option></select></label>
+<label>Vi taler om<select id="topic"><option>Min dag</option><option>På café</option><option>Dyr</option><option>Fritid</option><option>På tur i Sevilla</option></select></label></div>
+<div class="pair"><button data-person="Luna"><span>Luna <b>↗</b><em>Rolig og nysgerrig</em></span></button><button data-person="Mateo"><span>Mateo <b>↗</b><em>Legesyg og fuld af idéer</em></span></button></div>
+<p id="info" role="status">Guidet samtale er klar.</p><button id="ai" hidden>Aktivér fri AI-samtale</button>
+</section>
+<section id="room" hidden>
+<div id="photo"><strong id="tag"></strong><span id="state" role="status"></span></div>
+<article>
+<small id="mode"></small>
+<p id="mine"></p><div id="fix" hidden></div>
+<h2 id="line" lang="es" aria-live="polite"></h2>
+<div class="tools"><button id="again">▷ Hør igen</button><button id="slow">Langsomt</button><button id="help">Giv et tip</button></div>
+<p id="hint" hidden></p>
+<button id="mic" class="primary"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v5M8 22h8"/></svg><span id="mictext">Tal spansk</span></button>
+<form><input aria-label="Dit svar på spansk" id="answer" lang="es" autocomplete="off" maxlength="200" placeholder="Eller skriv på spansk …"><button id="send">Send</button></form>
+<p id="notice" role="status"></p>
+</article></section>
+<footer>Brug fantasien, og hold private oplysninger for dig selv. HolaLuna gemmer ikke samtalen. Browserens taletjenester kan sende lyd eller tekst til deres udbyder.</footer>
+</main>
+<dialog><h2>Vil du tale med mikrofon?</h2><p>Spørg en voksen først. Din browser kan sende din stemme til en taletjeneste. Sig aldrig dit navn, adresse eller telefonnummer.</p><p>Efter hvert svar åbner mikrofonen igen, indtil du trykker Stop. Du kan også bare skrive.</p><button id="start" class="primary">Start samtale</button> <button id="cancel">Skriv i stedet</button></dialog>
+<script src="practice.js"></script><script src="room.js"></script></html>
