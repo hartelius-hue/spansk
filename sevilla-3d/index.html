@@ -22,6 +22,18 @@ header,footer,.row,nav,button,form{display:flex;align-items:center;gap:8px}heade
 #phrase{margin:auto;padding:6px 12px;color:#075e55;background:#e1f3ea;font-size:15px}
 footer:has(#phrase:not([hidden])) #hint,footer:has(#phrase:not([hidden])) small{display:none}
 @media(max-width:620px){#phrase{font-size:11px;padding:4px}#district{left:50%;transform:translateX(-50%);max-width:49%;bottom:108px}#world{min-height:270px}}
+
+#follow{width:100%;margin-bottom:6px}#townSay{position:absolute;z-index:2;max-width:min(280px,72%);text-align:left;background:#fffcf0;box-shadow:0 3px 14px #14324a42;border:2px solid #006960;font-size:15px;line-height:1.28;padding:9px 14px}
+#townSay:after{content:'';position:absolute;left:45%;top:100%;border:8px solid transparent;border-top-color:#006960}
+#world.busy #townSay,.challenge #answers,.challenge #da{display:none!important}
+#roster,#period{border:0;border-radius:20px;padding:9px 12px;color:#143243;font:700 14px system-ui;background:white;max-width:164px}
+#roster{background:#026860;color:white;max-width:134px}
+#time{font-size:14px;font-weight:bold;white-space:nowrap}#helpAnswer{margin-bottom:7px;background:#ffe69d}
+button:disabled,select:disabled{opacity:.52}
+.live header{gap:7px}.live nav{padding:3px 8px;background:#f4e3bf}
+@media(max-width:1050px){.live header strong em{display:none}.live header strong{font-size:19px}.live header{padding:0 8px}.live #roster,.live #period{max-width:114px;padding:8px;font-size:13px}}
+@media(max-width:790px){.live header{height:94px;flex-wrap:wrap;justify-content:space-around;align-content:center}.live nav{order:6;width:100%;justify-content:center}.live #world{height:calc(100dvh - 151px)}.live #roster{max-width:115px}.live #time{font-size:12px}.live #townSay{font-size:12px}}
+@media(max-width:435px){.live header strong{font-size:15px}.live #roster{max-width:93px;font-size:12px}.live header{gap:3px;padding:0 3px}.live #sound{padding:7px 5px}.live #progress{font-size:10px}}
 </style>
 <header><a href="../" style="color:inherit;text-decoration:none" aria-label="Tilbage til HolaLuna"><strong>‹ Hola<b>Luna</b><em>Sevilla i 3D</em></strong></a><nav><button class="sel">☀ Sol</button><button>☾ Nat</button><button>✦ Fiesta</button></nav><div class="row"><button id="sound" aria-pressed="false" title="Slå byens lyde til eller fra">Tænd lyd</button><details id="mix"><summary aria-label="Lydindstillinger">♫ ▾</summary><div><label for="volume">Byens lydstyrke</label><input id="volume" type="range" min="0" max="100" value="60"><label><input id="radio" type="checkbox" checked>Radio i gaderne</label><small id="soundNote">Lydene skifter med stedet og dæmpes under samtaler.</small><a href="lyd/kilder.txt" target="_blank" rel="noopener">Lydkilder og licenser</a></div></details></div><div id="progress">★ 0 / 5</div></header>
 <div id="world"><canvas id="canvas" width="1152" height="648" tabindex="0"></canvas><div id="places"></div><div class="pad"><span></span><button data-d="0,-1">↑</button><span></span><button data-d="-1,0">←</button><button data-d="0,1">↓</button><button data-d="1,0">→</button></div><select id="district" aria-label="Besøg et område" disabled><option value="">Byliv og steder …</option><optgroup label="Byliv"><option value="5">Caféen</option><option value="6">Frugtboden</option><option value="7">Børn spiller bold</option><option value="8">Duer på torvet</option><option value="9">Hunden</option><option value="10">Følg cyklisten</option><option value="11">Følg løbehjulet</option><option value="12">Følg scooteren</option><option value="13">Katten i Triana</option><option value="14">Maleren ved floden</option></optgroup><optgroup label="Områder"><option value="0">Triana</option><option value="1">Real Alcázar</option><option value="2">Parque de María Luisa</option><option value="3">Santa Cruz</option><option value="4">Langs floden</option></optgroup></select><div class="tools"><button id="over">Bykort</button><button id="home">Hjem</button><button id="plus">+</button><button id="minus">−</button></div><div id="status">Vi bygger Sevilla …</div>
@@ -51,9 +63,25 @@ const $=id=>document.getElementById(id), places=[
 ['¿Qué helado quieres?','Hvilken is vil du have?','De fresa, por favor.|De chocolate, por favor.','fresa,chocolate','Fresa er jordbær. Chocolate er chokolade.','¡Qué rico!'],
 ['¿En cucurucho o en tarrina?','I vaffel eller bæger?','En cucurucho.|En tarrina.','cucurucho,tarrina','Cucurucho er en vaffel. Tarrina er et bæger.','¡Aquí tienes tu helado!']]]]
 let ready=false,skin=0,place=-1,who=0,done=new Set(),step=0,rec=null,serial=0,endTimer,turn,context={},view=-3
+const ageKey='holaluna-rejse-v1'
+function readTrack(){try{return JSON.parse(localStorage.getItem(ageKey))?.age}catch{return null}}
+const HLage=readTrack(),live=[2,3].includes(HLage)
 const cmd=(...args)=>{if(ready)window.setScene(...args)}
+function recheck(){if(readTrack()!==HLage)location.reload()}
+window.addEventListener('storage',e=>{if(e.key===ageKey||!e.key)recheck()})
+window.addEventListener('pageshow',recheck)
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)recheck()})
+if(live){
+ document.body.classList.add('live')
+ const nav=document.querySelector('nav')
+ nav.innerHTML='<span id="time"></span><select id="period" aria-label="Tid i Sevilla"><option value="now">Lige nu</option><option value="sun">☀ Sol</option><option value="dusk">Solnedgang</option><option value="night">☾ Nat</option><option value="party">✦ Fiesta</option></select>'
+ nav.insertAdjacentHTML('afterend','<select id="roster" disabled aria-label="Tal med en person"></select>')
+ $('world').insertAdjacentHTML('beforeend','<button id="townSay" lang="es" hidden></button>')
+ $('answers').insertAdjacentHTML('beforebegin','<button id="helpAnswer" hidden>Hjælp · Vis dansk og svar</button>')
+ $('soundNote').insertAdjacentHTML('beforebegin','<label><input id="autotalk" type="checkbox" checked>Spanske samtaler</label><small id="timeHelp"></small>')
+}
 window.pickFriend=i=>setTimeout(()=>openPlace(5+i),0)
-function sceneReady(){ready=true;$('district').disabled=false;$('status').hidden=true;cmd('skin',skin);cmd('view',place>=0?place:view)}
+function sceneReady(){ready=true;if(live)$('roster').disabled=false;$('district').disabled=false;$('status').hidden=true;cmd('skin',skin);cmd('view',place>=0?place:view)}
 document.querySelectorAll('nav button').forEach((b,i)=>b.onclick=()=>{document.querySelector('nav .sel').classList.remove('sel');b.classList.add('sel');skin=i;cmd('skin',skin)})
 function pins(){
  $('places').replaceChildren()
@@ -66,17 +94,17 @@ function halt(){
  clearInterval(articulation)
  serial++;clearTimeout(endTimer)
  if(rec){rec.onerror=rec.onend=rec.onresult=null;rec.abort();rec=null}
- window.speechSynthesis?.cancel();cmd('face',0,0)
+ window.speechSynthesis?.cancel();cmd('face',0,0);window.liveFace?.(0)
 }
 function say(text,slow=false,emotion=0){
  halt()
- const token=serial,finish=()=>{if(token===serial){clearInterval(articulation);cmd('face',0,emotion)}}
+ const token=serial,finish=()=>{if(token===serial){clearInterval(articulation);cmd('face',0,emotion);window.liveFace?.(0)}}
  let offset=0,stamp=performance.now()
  function animate(){
   if(token!==serial)return
   let i=offset+Math.floor((performance.now()-stamp)/(slow?115:76))
   let ch=text[i]?.toLowerCase()||' '
-  cmd('face',/[aáeé]/.test(ch)?.98:/[ouioóúí]/.test(ch)?.57:/[ bmp.,¿?!¡]/.test(ch)?.035:.32,emotion)
+  window.liveFace?.(/[aáeé]/.test(ch)?.95:/[ bmp.,¿?!¡]/.test(ch)?.02:.55);cmd('face',/[aáeé]/.test(ch)?.98:/[ouioóúí]/.test(ch)?.57:/[ bmp.,¿?!¡]/.test(ch)?.035:.32,emotion)
  }
  articulation=setInterval(animate,65)
  cmd('face',1,emotion);endTimer=setTimeout(finish,Math.min(10000,text.length*84))
@@ -95,8 +123,9 @@ function display(es,da,choices,fn,emotion=0){
  for(let id of ['form','mic','privacy'])$(id).hidden=!fn
  $('next').hidden=!!fn;$('panel').scrollTop=0;say(es,false,emotion)
 }
-function closePanel(){halt();place=-1;showPhrase();$('panel').hidden=true;$('world').classList.remove('busy');cmd('view',view);$('hint').textContent=done.size===5?'¡Bravo! Alle fem stempler er dine.':'Træk for at dreje · Brug pilene til at flytte dig'}
+function closePanel(){halt();window.liveEnd?.();place=-1;showPhrase();$('panel').hidden=true;$('world').classList.remove('busy');cmd('view',view);$('hint').textContent=done.size===5?'¡Bravo! Alle fem stempler er dine.':'Træk for at dreje · Brug pilene til at flytte dig'}
 function openPlace(i){
+ window.liveEnd?.();
  $('next').textContent='Til byen';$('next').onclick=closePanel;cmd('move',0,0);place=i;showPhrase();who=i===6?1:i===5?0:i%2;step=0;context={};$('previous').textContent=''
  $('panel').hidden=false;$('world').classList.add('busy');$('name').textContent=places[i][0];$('tip').textContent=i<5?places[i][3]:i===5?'En tur med Luna':'I isboden med Mateo'
  $('hint').textContent='Svar med stemmen, tastaturet eller en knap';cmd('view',i)
@@ -117,7 +146,7 @@ const has=(w,...keys)=>keys.some(k=>(' '+w+' ').includes(' '+k+' '))
 function retry(hint){$('feedback').textContent=hint;say('¿Puedes repetirlo, por favor?',true,2)}
 function answer(a){
  if(!a.trim()||!turn)return;halt();$('previous').textContent='Du · '+a;$('reply').value=''
- let w=norm(a)
+ let w=norm(a);if(window.townAnswer?.(w))return
  if(has(w,'hola','buenos dias','buenas tardes')&&w.split(' ').length<=2)return aside('¡Hola! ¿Qué tal?','Hej! Vælg et svar på spørgsmålet ovenfor.')
  if(has(w,'adios','hasta luego','hasta pronto'))return display('¡Hasta pronto! ¡Que tengas un buen día!','Vi ses snart. Hav en god dag!',[],null,1)
  if(has(w,'que te gusta','cual es tu sabor favorito','que sabor te gusta'))return aside(who?'A mí me encanta el helado de limón. ¿Y a ti?':'Me gustan las naranjas y pasear por Sevilla.','Prøv også at fortælle, hvad du selv kan lide.')
@@ -190,7 +219,7 @@ let start,drag
 const c=$('canvas')
 c.onpointerdown=e=>{if(place<0){start=drag=[e.clientX,e.clientY];c.setPointerCapture(e.pointerId)}}
 c.onpointermove=e=>{if(drag){cmd('orbit',(drag[0]-e.clientX)*.008,(e.clientY-drag[1])*.006,0);drag=[e.clientX,e.clientY]}}
-c.onpointerup=e=>{if(start&&place<0&&Math.hypot(start[0]-e.clientX,start[1]-e.clientY)<6){const scale=Math.max(c.clientWidth/c.width,c.clientHeight/c.height);cmd('pick',matchMedia('(orientation:portrait)').matches?.5+(e.offsetX-c.clientWidth/2)/(scale*c.width):e.offsetX/c.clientWidth,e.offsetY/c.clientHeight)};start=null}
+c.onpointerup=e=>{if(start&&place<0&&Math.hypot(start[0]-e.clientX,start[1]-e.clientY)<6){const scale=Math.max(c.clientWidth/c.width,c.clientHeight/c.height);(live?window.liveCmd:cmd)?.('pick',matchMedia('(orientation:portrait)').matches?.5+(e.offsetX-c.clientWidth/2)/(scale*c.width):e.offsetX/c.clientWidth,e.offsetY/c.clientHeight)};start=null}
 c.onlostpointercapture=()=>drag=null
 c.onwheel=e=>{if(place<0){e.preventDefault();cmd('orbit',0,0,Math.sign(e.deltaY)*1.6)}}
 document.querySelectorAll('[data-d]').forEach(b=>{b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);cmd('move',...b.dataset.d.split(',').map(Number))};b.onlostpointercapture=()=>cmd('move',0,0)})
@@ -208,9 +237,12 @@ function showPhrase(){
 $('district').addEventListener('change',showPhrase)
 for(const id of ['home','over'])$(id).addEventListener('click',()=>$('phrase').hidden=true)
 </script><script>
-</script><script src="byliv.js"></script><script>const rawFetch=window.fetch.bind(window)
+</script><script>
+if(live)document.write('<script src="vida.js?v=1"><\/script><script src="ambiente.js?v=1"><\/script>')
+else document.write('<script src="byliv.js"><\/script>')
+</script><script>const rawFetch=window.fetch.bind(window)
 window.fetch=async (url,...args)=>{
- if(typeof url==='string' && url.endsWith('index.pck'))return rawFetch('index.pck?v=byliv2',...args); if(typeof url==='string' && url.split('/').pop()==='index.wasm'){
+ if(typeof url==='string' && url.endsWith('index.pck'))return rawFetch(live?'vida.pck?v=1':'index.pck?v=byliv2',...args); if(typeof url==='string' && url.split('/').pop()==='index.wasm'){
   const res=await rawFetch('godot.bin')
   if(!res.ok)throw Error('Godot: '+res.status)
   return new Response(res.body.pipeThrough(new DecompressionStream('gzip')),{headers:{'Content-Type':'application/wasm'}})
