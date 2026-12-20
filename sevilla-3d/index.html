@@ -1,0 +1,196 @@
+<!doctype html><html lang="da"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HolaLuna • Sevilla i 3D</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#163448;background:#fff5e0;font:16px system-ui,sans-serif;--teal:#026860;--ink:#163448}
+header,footer,.row,nav,button,form{display:flex;align-items:center;gap:8px}header,footer{height:68px;padding:0 2vw;justify-content:space-between}strong{font-weight:950;font-size:26px;letter-spacing:-1px}strong b{color:#d84622}strong em{font-size:15px;font-style:normal;letter-spacing:0;margin-left:12px}button,input{font:inherit;border:0;border-radius:22px;background:#fff;padding:10px 15px;color:inherit;font-weight:720;cursor:pointer;justify-content:center}button:hover{filter:brightness(.93)}button:active{scale:.97}nav{background:#f1e4c9;padding:4px;border-radius:30px}nav button{background:transparent}button.sel,.primary{background:var(--teal);color:white}#world{height:calc(100dvh - 136px);position:relative;overflow:hidden;background:#85cbea}#canvas{height:100%;width:100%;display:block;touch-action:none;cursor:grab;outline:none}#canvas:active{cursor:grabbing}#places,.tools,#status,.pad{position:absolute;display:flex;gap:6px;z-index:1}#places{top:12px;left:2%;right:2%;justify-content:center;flex-wrap:wrap}#places button,.tools button,.pad button{font-size:14px;box-shadow:0 2px 6px #16344838;background:#fff9eb}#places button.done{color:#066554}#places button.sel{background:#163448;color:white}.tools{right:2%;bottom:16px;flex-direction:column}.tools button,.pad button{font-size:20px;min-width:44px;padding:9px;touch-action:none}.pad{bottom:16px;left:2%;display:grid;grid-template-columns:repeat(3,44px)}#status{top:43%;left:50%;transform:translateX(-50%);background:var(--ink);color:white;padding:13px 22px;border-radius:22px}#panel{position:absolute;right:2%;top:50%;transform:translateY(-50%);width:min(390px,39%);background:#fff8e9;border-radius:24px;padding:18px;max-height:96%;overflow:auto;box-shadow:0 8px 36px #15213242;z-index:3}#panel .row{justify-content:space-between}small{display:block;color:#546677;font-weight:550;line-height:1.45}#name{color:#ae3d21;font-size:14px;font-weight:900}#bubble{background:white;border-radius:16px;padding:13px;margin:9px 0;box-shadow:0 2px #e6decb}h2{font-size:21px;margin:0 0 6px}#answers button{font-size:15px;border:1px solid #c0dace;width:100%;margin-bottom:5px;justify-content:flex-start;padding:8px 12px;text-align:left}input{width:100%;min-width:0;border:1px solid #d6cdb9;font-weight:500;cursor:text}#mic{background:#ffd264}#feedback{color:#026860;font-weight:700;margin:7px 0;font-size:14px}.face{width:48px;height:48px;border-radius:50%;background:url(kids.png) left top/200% auto}.boy{background-position:right top}.friend{padding:3px 17px 3px 4px;box-shadow:0 2px #e3cda9}footer>div{text-align:center}#privacy{font-size:11px;margin-top:8px}#previous{font-size:13px;color:#37625e;margin-top:6px}#progress{font-weight:bold}#next{width:100%}#listen{background:#dff4e9;font-size:14px;padding:7px 12px;margin-top:8px}#close{padding:9px 14px}#hint{font-weight:700}#world.busy #places,#world.busy .tools,#world.busy .pad,[hidden]{display:none!important}
+@media(max-width:900px){strong em,footer small{display:none}header,footer{height:57px}#world{height:calc(100dvh - 114px)}button,#places button{font-size:13px;padding:8px 10px}.face{width:39px;height:39px}#panel{width:44%;padding:12px}#hint{font-size:13px}#progress{font-size:13px}}
+@media(max-width:640px) and (orientation:portrait){body{font-size:14px}strong{font-size:17px}nav{gap:0}nav button{padding:8px 6px}#progress{font-size:12px}#panel{position:relative;transform:none;width:100%;top:0;right:0;border-radius:0;height:60%;max-height:none}#world.busy #canvas{height:40%}#world.busy{overflow:auto}#places{gap:4px}#places button{font-size:12px}.friend{padding:3px 8px}#hint{font-size:11px}}
+</style>
+<header><a href="../" style="color:inherit;text-decoration:none" aria-label="Tilbage til HolaLuna"><strong>‹ Hola<b>Luna</b><em>Sevilla i 3D</em></strong></a><nav><button class="sel">☀ Sol</button><button>☾ Nat</button><button>✦ Fiesta</button></nav><div id="progress">★ 0 / 5</div></header>
+<div id="world"><canvas id="canvas" width="1152" height="648" tabindex="0"></canvas><div id="places"></div><div class="pad"><span></span><button data-d="0,-1">↑</button><span></span><button data-d="-1,0">←</button><button data-d="0,1">↓</button><button data-d="1,0">→</button></div><div class="tools"><button id="over">Bykort</button><button id="home">Hjem</button><button id="plus">+</button><button id="minus">−</button></div><div id="status">Vi bygger Sevilla …</div>
+<section id="panel" hidden><div class="row"><div><div id="name"></div><small id="tip"></small></div><button id="close" aria-label="Luk samtale">✕</button></div><div id="previous"></div><div id="bubble"><h2 id="line" lang="es"></h2><small id="da"></small><button id="listen">▷ Hør igen</button></div><div id="answers"></div><form id="form"><input id="reply" placeholder="Skriv på spansk" aria-label="Mit svar" autocomplete="off" maxlength="160"><button class="primary">Svar</button></form><div id="feedback" aria-live="polite"></div><div class="row"><button id="mic">● Tal spansk</button><button id="repeat">Langsomt</button></div><small id="privacy">Brug øvesvar. Browserens taletjeneste kan modtage lyd, når du aktiverer mikrofonen.</small><button id="next" class="primary" hidden>Til byen</button></section></div>
+<footer><button class="friend" id="luna"><i class="face"></i>Luna</button><div><div id="hint">Træk for at dreje · Brug pilene til at flytte dig</div><small>Tryk på Luna eller Mateo i byen. Besøg fem steder for at samle stempler.</small></div><button class="friend" id="mateo"><i class="face boy"></i>Mateo</button></footer>
+<script>
+const $=id=>document.getElementById(id), places=[
+['Puente de Triana',21,15,'Broen forbinder Triana med centrum. Se efter båden under broen.',[
+['¡Hola! ¿Qué ves en el río?','Hvad ser du på floden?','Veo un barco.|Veo un tren.','barco','En båd hedder un barco.','¡Sí! Es un barco.'],
+['¿Por dónde cruzamos el río?','Hvor går vi over floden?','Por el puente.|Por el jardín.','puente','Bro hedder puente.','¡Vamos por el puente!']]],
+['Torre del Oro',21,69,'Det gyldne tårn står ved floden. Kig på den lille kuppel.',[
+['¿De qué color es la cúpula?','Hvilken farve har kuplen?','Es dorada.|Es verde.','dorada,oro','Dorada betyder gylden.','¡Sí, brilla como el oro!'],
+['¿Dónde está la torre?','Hvor står tårnet?','Al lado del río.|En la montaña.','rio','Río betyder flod.','¡Muy bien! Está junto al río.']]],
+['La Giralda',56,39,'La Giralda er katedralens klokketårn. Find klokkerne højt over tagene.',[
+['¿Qué suena en la torre?','Hvad ringer i tårnet?','Las campanas.|Las bicicletas.','campanas','Klokker hedder campanas.','¡Din, don! Son las campanas.'],
+['¿Cómo es la torre?','Hvordan ser tårnet ud?','Es muy alta.|Es muy baja.','alta','Alta betyder høj.','¡Sí, es altísima!']]],
+['Las Setas',83,24,'Kig på de store bølgende tage. Deres kælenavn betyder svampene.',[
+['¿A qué se parecen los techos?','Hvad ligner tagene?','A unas setas.|A unos coches.','setas','Setas betyder svampe.','¡Exacto! Parecen setas gigantes.'],
+['Hace calor. ¿Dónde descansamos?','Det er varmt. Hvor kan vi hvile i læ for solen?','A la sombra.|Al sol.','sombra','Sombra betyder skygge.','¡Qué bien se está a la sombra!']]],
+['Plaza de España',76,73,'Find springvandet midt på pladsen og de små broer over kanalen.',[
+['¿Qué hay en el centro de la plaza?','Hvad er der midt på pladsen?','Una fuente.|Un autobús.','fuente','Fuente betyder springvand.','¡Sí! Una fuente preciosa.'],
+['¿Quieres dar un paseo en barca?','Vil du på en lille sejltur? Begge svar er fine.','Sí, por favor.|No, gracias.','si,no','Svar sí eller no.','¡Vamos a remar!']]],
+['Luna',0,0,'Vi mødes i Sevilla. Øv dig i at hilse og fortælle, hvordan du har det.',[
+['¡Hola! Soy Luna. ¿Cómo estás?','Hej! Jeg er Luna. Hvordan har du det?','Estoy bien.|Estoy regular.','bien,regular,mal','Prøv bien eller regular.','¡Me alegro!'],
+['¿Te gustan las naranjas?','Kan du lide appelsiner?','Sí, me gustan.|No, no me gustan.','si,no','Ja hedder sí. Nej hedder no.','¡A mí también!']]],
+['Mateo',0,0,'Du er ved en lille isbod. Bestil en is, og vælg, hvordan du vil have den.',[
+['¿Qué helado quieres?','Hvilken is vil du have?','De fresa, por favor.|De chocolate, por favor.','fresa,chocolate','Fresa er jordbær. Chocolate er chokolade.','¡Qué rico!'],
+['¿En cucurucho o en tarrina?','I vaffel eller bæger?','En cucurucho.|En tarrina.','cucurucho,tarrina','Cucurucho er en vaffel. Tarrina er et bæger.','¡Aquí tienes tu helado!']]]]
+let ready=false,skin=0,place=-1,who=0,done=new Set(),step=0,rec=null,serial=0,endTimer,turn,context={},view=-3
+const cmd=(...args)=>{if(ready)window.setScene(...args)}
+window.pickFriend=i=>setTimeout(()=>openPlace(5+i),0)
+function sceneReady(){ready=true;$('status').hidden=true;cmd('skin',skin);cmd('view',place>=0?place:view)}
+document.querySelectorAll('nav button').forEach((b,i)=>b.onclick=()=>{document.querySelector('nav .sel').classList.remove('sel');b.classList.add('sel');skin=i;cmd('skin',skin)})
+function pins(){
+ $('places').replaceChildren()
+ places.slice(0,5).forEach(([name],i)=>{let b=document.createElement('button');b.textContent=(done.has(i)?'✓ ':i+1+' · ')+name;b.className=done.has(i)?'done':'';b.onclick=()=>openPlace(i);$('places').append(b)})
+ $('progress').textContent='★ '+done.size+' / 5'
+}
+pins()
+let articulation
+function halt(){
+ clearInterval(articulation)
+ serial++;clearTimeout(endTimer)
+ if(rec){rec.onerror=rec.onend=rec.onresult=null;rec.abort();rec=null}
+ window.speechSynthesis?.cancel();cmd('face',0,0)
+}
+function say(text,slow=false,emotion=0){
+ halt()
+ const token=serial,finish=()=>{if(token===serial){clearInterval(articulation);cmd('face',0,emotion)}}
+ let offset=0,stamp=performance.now()
+ function animate(){
+  if(token!==serial)return
+  let i=offset+Math.floor((performance.now()-stamp)/(slow?115:76))
+  let ch=text[i]?.toLowerCase()||' '
+  cmd('face',/[aáeé]/.test(ch)?.98:/[ouioóúí]/.test(ch)?.57:/[ bmp.,¿?!¡]/.test(ch)?.035:.32,emotion)
+ }
+ articulation=setInterval(animate,65)
+ cmd('face',1,emotion);endTimer=setTimeout(finish,Math.min(10000,text.length*84))
+ if(!window.speechSynthesis){$('feedback').textContent='Oplæsning er ikke tilgængelig her.';return}
+ const u=new SpeechSynthesisUtterance(text);u.lang='es-ES';u.rate=slow?.62:.87;u.pitch=who?.96:1.13
+ const vs=speechSynthesis.getVoices().filter(v=>v.lang.startsWith('es')).sort((a,b)=>Number(b.lang==='es-ES')-Number(a.lang==='es-ES'))
+ if(vs.length)u.voice=vs[who]||vs[0]
+ u.onstart=()=>{if(serial===token){clearTimeout(endTimer);stamp=performance.now();endTimer=setTimeout(finish,text.length*190+2200)}}
+ u.onboundary=e=>{if(token===serial&&e.name==='word'){offset=e.charIndex;stamp=performance.now()}}
+ u.onend=finish;u.onerror=()=>{if(token===serial)$('feedback').textContent='Oplæsningen kunne ikke starte. Prøv Hør igen.'}
+ speechSynthesis.speak(u)
+}
+function display(es,da,choices,fn,emotion=0){
+ $('line').textContent=es;$('da').textContent=da;$('feedback').textContent='';$('reply').value='';$('answers').replaceChildren();turn=fn
+ for(let a of choices){let b=document.createElement('button');b.textContent=a;b.lang='es';b.onclick=()=>answer(a);$('answers').append(b)}
+ for(let id of ['form','mic','privacy'])$(id).hidden=!fn
+ $('next').hidden=!!fn;$('panel').scrollTop=0;say(es,false,emotion)
+}
+function closePanel(){halt();place=-1;$('panel').hidden=true;$('world').classList.remove('busy');cmd('view',view);$('hint').textContent=done.size===5?'¡Bravo! Alle fem stempler er dine.':'Træk for at dreje · Brug pilene til at flytte dig'}
+function openPlace(i){
+ $('next').textContent='Til byen';$('next').onclick=closePanel;cmd('move',0,0);place=i;who=i===6?1:i===5?0:i%2;step=0;context={};$('previous').textContent=''
+ $('panel').hidden=false;$('world').classList.add('busy');$('name').textContent=places[i][0];$('tip').textContent=i<5?places[i][3]:i===5?'En tur med Luna':'I isboden med Mateo'
+ $('hint').textContent='Svar med stemmen, tastaturet eller en knap';cmd('view',i)
+ if(i<5)quiz();else if(i===5)luna();else mateo()
+}
+function quiz(prefix=''){
+ let q=places[place][4][step],opts=q[2].split('|');if(Math.random()<.5)opts.reverse()
+ display(prefix+q[0],q[1],opts,w=>{
+ let key=q[3].split(',').find(k=>has(w,k))
+ if(!key||(has(w,'no')&&place!==4))return retry(q[4])
+ let r=key==='no'?'De acuerdo, vamos a pie.':q[5]
+ if(step++===0)quiz(r+' ')
+ else{done.add(place);pins();display(r+' ¡Hasta luego!','Du har fået et stempel fra '+places[place][0]+'.',[],null,1)}
+ })
+}
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim()
+const has=(w,...keys)=>keys.some(k=>(' '+w+' ').includes(' '+k+' '))
+function retry(hint){$('feedback').textContent=hint;say('¿Puedes repetirlo, por favor?',true,2)}
+function answer(a){
+ if(!a.trim()||!turn)return;halt();$('previous').textContent='Du · '+a;$('reply').value=''
+ let w=norm(a)
+ if(has(w,'hola','buenos dias','buenas tardes')&&w.split(' ').length<=2)return aside('¡Hola! ¿Qué tal?','Hej! Vælg et svar på spørgsmålet ovenfor.')
+ if(has(w,'adios','hasta luego','hasta pronto'))return display('¡Hasta pronto! ¡Que tengas un buen día!','Vi ses snart. Hav en god dag!',[],null,1)
+ if(has(w,'que te gusta','cual es tu sabor favorito','que sabor te gusta'))return aside(who?'A mí me encanta el helado de limón. ¿Y a ti?':'Me gustan las naranjas y pasear por Sevilla.','Prøv også at fortælle, hvad du selv kan lide.')
+ if(has(w,'como te llamas','quien eres'))return aside(who?'Me llamo Mateo.':'Soy Luna.','Jeg hedder '+(who?'Mateo.':'Luna.'))
+ if(has(w,'donde estamos'))return aside('Estamos en Sevilla, en el sur de España.','Vi er i Sevilla i det sydlige Spanien.')
+ if(has(w,'mas despacio','repite','no entiendo'))return say($('line').textContent,true,2)
+ if(has(w,'como estas')&&!has(w,'bien','mal','regular'))return aside('¡Muy bien, gracias por preguntar!','Rigtig godt, tak fordi du spørger!')
+ turn(w)
+}
+function aside(es,da){$('feedback').textContent=es+' · '+da;say(es,false,1)}
+function luna(){
+ display('¡Hola! Soy Luna. ¿Cómo te va hoy?','Hej, jeg hedder Luna. Hvordan har du det i dag?',['Muy bien, ¿y tú?','Estoy un poco triste.','Tengo calor.'],w=>{
+ let tired=has(w,'mal','regular','triste','cansada','cansado'),hot=has(w,'calor')
+ if(!tired&&!hot&&!has(w,'bien','feliz','genial','estupendo','contento','contenta','hola'))return retry('Prøv fx “Estoy bien” eller “Tengo calor”.')
+ let lead=tired?'Lo siento. ¿Te apetece descansar o dar un paseo?':hot?'¡Yo también tengo calor! ¿Buscamos sombra o tomamos algo?':(has(w,'y tu')?'Yo también estoy bien, gracias. ':'¡Qué bien! ')+'¿Vamos al río o a la plaza?'
+ display(lead,tired?'Det er jeg ked af. Vil du hvile eller gå en tur?':hot?'Jeg har det også varmt! Skal vi finde skygge eller noget at drikke?':'Skal vi gå til floden eller pladsen?',tired?['Prefiero descansar.','Vamos a dar un paseo.']:hot?['A la sombra.','Quiero beber algo.']:['Vamos al río.','A la plaza, por favor.'],lunaTrip,tired?2:1)
+ })
+}
+function lunaTrip(w){
+ const dest=[['rio','al río',0],['plaza','a la plaza',4],['descansar','a descansar a la sombra',3],['sombra','a la sombra',3],['paseo','a dar un paseo por el puente',0],['beber','a tomar algo en la plaza',4],['tomar','a tomar algo en la plaza',4],['puente','al puente',0]].find(a=>has(w,a[0]))
+ if(!dest)return retry('Vælg fx floden med “Al río” eller skyggen med “A la sombra”.')
+ context.dest=dest
+ display('¡Vale! Vamos '+dest[1]+'. ¿Quieres agua o zumo de naranja?','Vil du have vand eller appelsinjuice med?',['Agua, por favor.','Un zumo de naranja.','No, gracias.'],w=>{
+ let drink=has(w,'no','nada')?'':has(w,'agua')?'agua':has(w,'zumo','naranja','jugo')?'zumo de naranja':null
+ if(drink===null)return retry('Sig agua, zumo eller no, gracias.')
+ display((drink?'Aquí tienes tu '+drink+'. ':'De acuerdo. ')+'¡Vamos '+dest[1]+'!','Følg Luna til '+places[dest[2]][0]+'.',[],null,1)
+ $('next').textContent='Følg Luna →';$('next').onclick=()=>openPlace(dest[2])
+ },1)
+}
+function mateo(){
+ display('¡Hola! ¿Te apetece un helado? Hoy tengo fresa, chocolate y limón.','Har du lyst til en is? Jeg har jordbær, chokolade og citron.',['De fresa, por favor.','Me encanta el chocolate.','De limón.','No, gracias.'],flavour)
+}
+function flavour(w){
+ if(has(w,'si','claro')&&!has(w,'chocolate','fresa','limon'))return aside('¿De qué sabor? ¿Fresa, chocolate o limón?','Hvilken smag vil du have?')
+ if(has(w,'no gracias','no quiero','no'))return display('Vale. ¿Prefieres agua o zumo?','Vil du hellere have vand eller juice?',['Agua, gracias.','Un zumo.','Nada, gracias.'],w=>{
+ if(!has(w,'agua','zumo','nada','no'))return retry('Prøv agua, zumo eller nada.')
+ display(has(w,'no','nada')?'¡Hasta la próxima!':'Aquí tienes tu '+(has(w,'agua')?'agua':'zumo')+'. ¡Que lo disfrutes!','Tak for besøget i isboden.',[],null,1)})
+ let f=['fresa','chocolate','limon','vainilla'].find(k=>has(w,k))
+ if(!f)return retry('Hvilken smag vil du have? Prøv “Quiero un helado de limón”.')
+ if(f==='vainilla')return aside('Lo siento, hoy no tengo vainilla. ¿Qué otro sabor quieres?','Jeg har ingen vanilje i dag. Vælg en anden smag.')
+ context.f=f==='limon'?'limón':f
+ display('¡De '+context.f+'! ¿Una bola o dos?','Vil du have én eller to kugler?',['Una bola.','Dos, por favor.'],w=>{
+ if(!has(w,'una','uno','dos','1','2'))return retry('Una bola er én kugle. Dos bolas er to.')
+ context.n=has(w,'dos','2')?'dos bolas':'una bola'
+ display('Entonces, '+context.n+' de '+context.f+'. ¿En cucurucho o en tarrina?','Vil du have din is i en vaffel eller et bæger?',['En cucurucho.','En tarrina.'],w=>{
+ if(!has(w,'cucurucho','cono','tarrina','vaso'))return retry('Sig cucurucho for vaffel eller tarrina for bæger.')
+ context.c=has(w,'cucurucho','cono')?'cucurucho':'tarrina'
+ display('¿Así está bien? '+context.n[0].toUpperCase()+context.n.slice(1)+' de '+context.f+' en '+context.c+'.','Er bestillingen rigtig? Du kan også vælge en ny smag.',['Sí, gracias.','Mejor de '+(context.f==='chocolate'?'fresa':'chocolate')+'.'],w=>{
+ if(has(w,'fresa','chocolate','limon'))return flavour(w)
+ if(has(w,'no'))return mateo()
+ if(!has(w,'si','gracias','bien','perfecto','vale'))return retry('Godkend med “Sí, gracias” eller vælg en anden smag.')
+ display('¡Aquí tienes! Disfruta de tu helado de '+context.f+'. ¡Hasta luego!','Her er din is. Velbekomme, og vi ses!',[],null,1)
+ },2)
+ })
+ },1)
+}
+$('listen').onclick=()=>say($('line').textContent);$('repeat').onclick=()=>say($('line').textContent,true)
+$('form').onsubmit=e=>{e.preventDefault();answer($('reply').value)}
+$('mic').onclick=()=>{
+ halt();let R=window.SpeechRecognition||window.webkitSpeechRecognition
+ let fail=()=>$('feedback').textContent='Kunne ikke høre et svar. Prøv igen, skriv eller vælg.'
+ if(!R)return fail()
+ try{rec=new R();rec.lang='es-ES';rec.onresult=e=>answer(e.results[0][0].transcript);rec.onerror=fail;rec.onend=()=>{if($('feedback').textContent==='Jeg lytter …')fail()};rec.start();$('feedback').textContent='Jeg lytter …'}catch{fail()}
+}
+$('close').onclick=closePanel
+$('luna').onclick=()=>openPlace(5);$('mateo').onclick=()=>openPlace(6)
+$('home').onclick=()=>{view=-3;cmd('view',view)};$('over').onclick=()=>{view=-2;cmd('view',view)}
+$('plus').onclick=()=>cmd('orbit',0,0,-3);$('minus').onclick=()=>cmd('orbit',0,0,3)
+let start,drag
+const c=$('canvas')
+c.onpointerdown=e=>{if(place<0){start=drag=[e.clientX,e.clientY];c.setPointerCapture(e.pointerId)}}
+c.onpointermove=e=>{if(drag){cmd('orbit',(drag[0]-e.clientX)*.008,(e.clientY-drag[1])*.006,0);drag=[e.clientX,e.clientY]}}
+c.onpointerup=e=>{if(start&&place<0&&Math.hypot(start[0]-e.clientX,start[1]-e.clientY)<6)cmd('pick',e.offsetX/c.clientWidth,e.offsetY/c.clientHeight);start=null}
+c.onlostpointercapture=()=>drag=null
+c.onwheel=e=>{if(place<0){e.preventDefault();cmd('orbit',0,0,Math.sign(e.deltaY)*1.6)}}
+document.querySelectorAll('[data-d]').forEach(b=>{b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);cmd('move',...b.dataset.d.split(',').map(Number))};b.onlostpointercapture=()=>cmd('move',0,0)})
+const keys={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],w:[0,-1],s:[0,1],a:[-1,0],d:[1,0]}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closePanel();if(place<0&&keys[e.key]){e.preventDefault();cmd('move',...keys[e.key])}},true)
+document.addEventListener('keyup',e=>{if(keys[e.key])cmd('move',0,0)},true)
+window.onblur=()=>cmd('move',0,0)
+</script><script>
+const rawFetch=window.fetch.bind(window)
+window.fetch=async (url,...args)=>{
+ if(typeof url==='string' && url.split('/').pop()==='index.wasm'){
+  const res=await rawFetch('godot.bin')
+  if(!res.ok)throw Error('Godot: '+res.status)
+  return new Response(res.body.pipeThrough(new DecompressionStream('gzip')),{headers:{'Content-Type':'application/wasm'}})
+ }
+ return rawFetch(url,...args)
+}
+</script><script src="index.js"></script><script>
+function fallback(e){console.warn(e);$('status').innerText='3D kunne ikke starte. Genindlæs siden eller prøv en browser med WebGL 2.';$('canvas').hidden=true}
+try{new Engine({executable:'index',canvas:$('canvas'),canvasResizePolicy:0,focusCanvas:false}).startGame().catch(fallback)}catch(e){fallback(e)}
+</script></html>

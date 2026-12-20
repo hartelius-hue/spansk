@@ -4,7 +4,7 @@ const navigation = document.querySelector('header nav');
 navigation.setAttribute('aria-label','Hovedmenu');
 navigation.id='siteMenu';
 navigation.replaceChildren();
-for(const [title,path] of [['Rejsen','./'],['Billedkort','kort/'],['Fester','fiesta/'],['Sevilla-kort','sevilla/'],['Mit rejsepas','#rejsepas'],['Mød Luna','#luna'],['Til voksne','#voksne']]){
+for(const [title,path] of [['Rejsen','./'],['Billedkort','kort/'],['Fester','fiesta/'],['Sevilla-kort','sevilla/'],['Sevilla i 3D','sevilla-3d/'],['Mit rejsepas','#rejsepas'],['Mød Luna','#luna'],['Til voksne','#voksne']]){
   const a=document.createElement('a');a.textContent=title;a.className='cardsLink';a.href=new URL(path,siteRoot);
   navigation.append(a);
 }
