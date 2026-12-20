@@ -4,9 +4,24 @@
 header,footer,.row,nav,button,form{display:flex;align-items:center;gap:8px}header,footer{height:68px;padding:0 2vw;justify-content:space-between}strong{font-weight:950;font-size:26px;letter-spacing:-1px}strong b{color:#d84622}strong em{font-size:15px;font-style:normal;letter-spacing:0;margin-left:12px}button,input{font:inherit;border:0;border-radius:22px;background:#fff;padding:10px 15px;color:inherit;font-weight:720;cursor:pointer;justify-content:center}button:hover{filter:brightness(.93)}button:active{scale:.97}nav{background:#f1e4c9;padding:4px;border-radius:30px}nav button{background:transparent}button.sel,.primary{background:var(--teal);color:white}#world{height:calc(100dvh - 136px);position:relative;overflow:hidden;background:#85cbea}#canvas{height:100%;width:100%;display:block;touch-action:none;cursor:grab;outline:none}#canvas:active{cursor:grabbing}#places,.tools,#status,.pad{position:absolute;display:flex;gap:6px;z-index:1}#places{top:12px;left:2%;right:2%;justify-content:center;flex-wrap:wrap}#places button,.tools button,.pad button{font-size:14px;box-shadow:0 2px 6px #16344838;background:#fff9eb}#places button.done{color:#066554}#places button.sel{background:#163448;color:white}.tools{right:2%;bottom:16px;flex-direction:column}.tools button,.pad button{font-size:20px;min-width:44px;padding:9px;touch-action:none}.pad{bottom:16px;left:2%;display:grid;grid-template-columns:repeat(3,44px)}#status{top:43%;left:50%;transform:translateX(-50%);background:var(--ink);color:white;padding:13px 22px;border-radius:22px}#panel{position:absolute;right:2%;top:50%;transform:translateY(-50%);width:min(390px,39%);background:#fff8e9;border-radius:24px;padding:18px;max-height:96%;overflow:auto;box-shadow:0 8px 36px #15213242;z-index:3}#panel .row{justify-content:space-between}small{display:block;color:#546677;font-weight:550;line-height:1.45}#name{color:#ae3d21;font-size:14px;font-weight:900}#bubble{background:white;border-radius:16px;padding:13px;margin:9px 0;box-shadow:0 2px #e6decb}h2{font-size:21px;margin:0 0 6px}#answers button{font-size:15px;border:1px solid #c0dace;width:100%;margin-bottom:5px;justify-content:flex-start;padding:8px 12px;text-align:left}input{width:100%;min-width:0;border:1px solid #d6cdb9;font-weight:500;cursor:text}#mic{background:#ffd264}#feedback{color:#026860;font-weight:700;margin:7px 0;font-size:14px}.face{width:48px;height:48px;border-radius:50%;background:url(kids.png) left top/200% auto}.boy{background-position:right top}.friend{padding:3px 17px 3px 4px;box-shadow:0 2px #e3cda9}footer>div{text-align:center}#privacy{font-size:11px;margin-top:8px}#previous{font-size:13px;color:#37625e;margin-top:6px}#progress{font-weight:bold}#next{width:100%}#listen{background:#dff4e9;font-size:14px;padding:7px 12px;margin-top:8px}#close{padding:9px 14px}#hint{font-weight:700}#world.busy #places,#world.busy .tools,#world.busy .pad,[hidden]{display:none!important}
 @media(max-width:900px){strong em,footer small{display:none}header,footer{height:57px}#world{height:calc(100dvh - 114px)}button,#places button{font-size:13px;padding:8px 10px}.face{width:39px;height:39px}#panel{width:44%;padding:12px}#hint{font-size:13px}#progress{font-size:13px}}
 @media(max-width:640px) and (orientation:portrait){body{font-size:14px}strong{font-size:17px}nav{gap:0}nav button{padding:8px 6px}#progress{font-size:12px}#panel{position:relative;transform:none;width:100%;top:0;right:0;border-radius:0;height:60%;max-height:none}#world.busy #canvas{height:40%}#world.busy{overflow:auto}#places{gap:4px}#places button{font-size:12px}.friend{padding:3px 8px}#hint{font-size:11px}}
+
+#mix{position:relative;z-index:10}
+#mix summary{cursor:pointer;list-style:none;padding:9px 11px;background:#eddcb7;border-radius:20px;font-weight:700}
+#mix>div{width:218px;background:#fff9eb;box-shadow:0 6px 21px #24364e40;position:absolute;right:0;padding:14px;border-radius:16px;top:45px}
+#mix label{display:flex;align-items:center;font-size:14px;margin:6px 0}
+#mix input{accent-color:#026860;padding:0;width:auto}
+#mix #volume{width:100%}
+#mix a{font-size:12px;color:#245465}
+#mix small{font-size:12px}
+#sound[aria-pressed=true]{background:#00645e;color:white}
+#district{position:absolute;bottom:15px;left:50%;transform:translateX(-50%);border:none;background:#fff9eb;color:#15394a;font:700 15px system-ui;border-radius:21px;padding:10px 12px;box-shadow:0 3px 9px #16344838;max-width:45%;z-index:2}
+.busy #district{display:none}
+@media(max-width:720px){header{gap:3px}#mix summary,#sound{padding:7px;font-size:12px}#district{font-size:12px;bottom:70px}header strong{font-size:16px}nav button{padding:6px 5px}#progress{font-size:11px}}
+@media(max-width:560px){header{flex-wrap:wrap;height:87px;justify-content:space-evenly}header nav{order:5;width:100%;justify-content:center;padding:1px}#world{height:calc(100dvh - 144px)}#district{bottom:8px;left:45%;transform:none;max-width:32%}.pad{gap:2px;grid-template-columns:repeat(3,36px)}.pad button{min-width:36px}}
+@media(orientation:portrait){#world:not(.busy) #canvas{object-fit:cover}#world.busy #canvas{object-fit:cover;object-position:30% center}}
 </style>
-<header><a href="../" style="color:inherit;text-decoration:none" aria-label="Tilbage til HolaLuna"><strong>‹ Hola<b>Luna</b><em>Sevilla i 3D</em></strong></a><nav><button class="sel">☀ Sol</button><button>☾ Nat</button><button>✦ Fiesta</button></nav><div id="progress">★ 0 / 5</div></header>
-<div id="world"><canvas id="canvas" width="1152" height="648" tabindex="0"></canvas><div id="places"></div><div class="pad"><span></span><button data-d="0,-1">↑</button><span></span><button data-d="-1,0">←</button><button data-d="0,1">↓</button><button data-d="1,0">→</button></div><div class="tools"><button id="over">Bykort</button><button id="home">Hjem</button><button id="plus">+</button><button id="minus">−</button></div><div id="status">Vi bygger Sevilla …</div>
+<header><a href="../" style="color:inherit;text-decoration:none" aria-label="Tilbage til HolaLuna"><strong>‹ Hola<b>Luna</b><em>Sevilla i 3D</em></strong></a><nav><button class="sel">☀ Sol</button><button>☾ Nat</button><button>✦ Fiesta</button></nav><div class="row"><button id="sound" aria-pressed="false" title="Slå byens lyde til eller fra">Tænd lyd</button><details id="mix"><summary aria-label="Lydindstillinger">♫ ▾</summary><div><label for="volume">Byens lydstyrke</label><input id="volume" type="range" min="0" max="100" value="60"><label><input id="radio" type="checkbox" checked>Radio i gaderne</label><small id="soundNote">Lydene skifter med stedet og dæmpes under samtaler.</small><a href="lyd/kilder.txt" target="_blank" rel="noopener">Lydkilder og licenser</a></div></details></div><div id="progress">★ 0 / 5</div></header>
+<div id="world"><canvas id="canvas" width="1152" height="648" tabindex="0"></canvas><div id="places"></div><div class="pad"><span></span><button data-d="0,-1">↑</button><span></span><button data-d="-1,0">←</button><button data-d="0,1">↓</button><button data-d="1,0">→</button></div><select id="district" aria-label="Besøg et område" disabled><option value="">Flere steder …</option><option value="0">Triana</option><option value="1">Real Alcázar</option><option value="2">Parque de María Luisa</option><option value="3">Santa Cruz</option><option value="4">Langs floden</option></select><div class="tools"><button id="over">Bykort</button><button id="home">Hjem</button><button id="plus">+</button><button id="minus">−</button></div><div id="status">Vi bygger Sevilla …</div>
 <section id="panel" hidden><div class="row"><div><div id="name"></div><small id="tip"></small></div><button id="close" aria-label="Luk samtale">✕</button></div><div id="previous"></div><div id="bubble"><h2 id="line" lang="es"></h2><small id="da"></small><button id="listen">▷ Hør igen</button></div><div id="answers"></div><form id="form"><input id="reply" placeholder="Skriv på spansk" aria-label="Mit svar" autocomplete="off" maxlength="160"><button class="primary">Svar</button></form><div id="feedback" aria-live="polite"></div><div class="row"><button id="mic">● Tal spansk</button><button id="repeat">Langsomt</button></div><small id="privacy">Brug øvesvar. Browserens taletjeneste kan modtage lyd, når du aktiverer mikrofonen.</small><button id="next" class="primary" hidden>Til byen</button></section></div>
 <footer><button class="friend" id="luna"><i class="face"></i>Luna</button><div><div id="hint">Træk for at dreje · Brug pilene til at flytte dig</div><small>Tryk på Luna eller Mateo i byen. Besøg fem steder for at samle stempler.</small></div><button class="friend" id="mateo"><i class="face boy"></i>Mateo</button></footer>
 <script>
@@ -35,7 +50,7 @@ const $=id=>document.getElementById(id), places=[
 let ready=false,skin=0,place=-1,who=0,done=new Set(),step=0,rec=null,serial=0,endTimer,turn,context={},view=-3
 const cmd=(...args)=>{if(ready)window.setScene(...args)}
 window.pickFriend=i=>setTimeout(()=>openPlace(5+i),0)
-function sceneReady(){ready=true;$('status').hidden=true;cmd('skin',skin);cmd('view',place>=0?place:view)}
+function sceneReady(){ready=true;$('district').disabled=false;$('status').hidden=true;cmd('skin',skin);cmd('view',place>=0?place:view)}
 document.querySelectorAll('nav button').forEach((b,i)=>b.onclick=()=>{document.querySelector('nav .sel').classList.remove('sel');b.classList.add('sel');skin=i;cmd('skin',skin)})
 function pins(){
  $('places').replaceChildren()
@@ -172,18 +187,18 @@ let start,drag
 const c=$('canvas')
 c.onpointerdown=e=>{if(place<0){start=drag=[e.clientX,e.clientY];c.setPointerCapture(e.pointerId)}}
 c.onpointermove=e=>{if(drag){cmd('orbit',(drag[0]-e.clientX)*.008,(e.clientY-drag[1])*.006,0);drag=[e.clientX,e.clientY]}}
-c.onpointerup=e=>{if(start&&place<0&&Math.hypot(start[0]-e.clientX,start[1]-e.clientY)<6)cmd('pick',e.offsetX/c.clientWidth,e.offsetY/c.clientHeight);start=null}
+c.onpointerup=e=>{if(start&&place<0&&Math.hypot(start[0]-e.clientX,start[1]-e.clientY)<6){const scale=Math.max(c.clientWidth/c.width,c.clientHeight/c.height);cmd('pick',matchMedia('(orientation:portrait)').matches?.5+(e.offsetX-c.clientWidth/2)/(scale*c.width):e.offsetX/c.clientWidth,e.offsetY/c.clientHeight)};start=null}
 c.onlostpointercapture=()=>drag=null
 c.onwheel=e=>{if(place<0){e.preventDefault();cmd('orbit',0,0,Math.sign(e.deltaY)*1.6)}}
 document.querySelectorAll('[data-d]').forEach(b=>{b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);cmd('move',...b.dataset.d.split(',').map(Number))};b.onlostpointercapture=()=>cmd('move',0,0)})
 const keys={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],w:[0,-1],s:[0,1],a:[-1,0],d:[1,0]}
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closePanel();if(place<0&&keys[e.key]){e.preventDefault();cmd('move',...keys[e.key])}},true)
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closePanel();if(place<0&&!e.target.matches("input,select")&&keys[e.key]){e.preventDefault();cmd('move',...keys[e.key])}},true)
 document.addEventListener('keyup',e=>{if(keys[e.key])cmd('move',0,0)},true)
 window.onblur=()=>cmd('move',0,0)
 </script><script>
-const rawFetch=window.fetch.bind(window)
+</script><script src="byliv.js"></script><script>const rawFetch=window.fetch.bind(window)
 window.fetch=async (url,...args)=>{
- if(typeof url==='string' && url.split('/').pop()==='index.wasm'){
+ if(typeof url==='string' && url.endsWith('index.pck'))return rawFetch('index.pck?v=byliv1',...args); if(typeof url==='string' && url.split('/').pop()==='index.wasm'){
   const res=await rawFetch('godot.bin')
   if(!res.ok)throw Error('Godot: '+res.status)
   return new Response(res.body.pipeThrough(new DecompressionStream('gzip')),{headers:{'Content-Type':'application/wasm'}})
