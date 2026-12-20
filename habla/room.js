@@ -32,7 +32,7 @@ el('ai').onclick=async()=>{
  finally{el('ai').disabled=false}
 }
 function quiet(){
- ++voiceId
+ face.end();++voiceId
  if(listener){const old=listener;listener=null;old.abort()}
  synth?.cancel()
 }
@@ -68,9 +68,10 @@ function say(s,slow=false){
  u.lang='es-ES';u.rate=slow?.62:[.76,.86,.96][level];u.pitch=who==='Luna'?1.09:.96
  const voices=synth.getVoices().filter(v=>/^es/i.test(v.lang)).sort((a,b)=>Number(b.lang==='es-ES')-Number(a.lang==='es-ES'))
  if(voices.length)u.voice=voices[who==='Mateo'&&voices.length>1?1:0]
- u.onstart=()=>{if(id===voiceId)state('Taler …',true)}
+ u.onstart=()=>{if(id===voiceId){state('Taler …',true);face.speech(s,u.rate)}}
+ u.onboundary=e=>{if(id===voiceId&&e.name!=='sentence')face.boundary(e.charIndex)}
  u.onerror=fail
- u.onend=()=>{if(id===voiceId){state('Din tur');if(auto)setTimeout(()=>{if(id===voiceId)listen()},350)}}
+ u.onend=()=>{if(id===voiceId){face.end();state('Din tur');if(auto)setTimeout(()=>{if(id===voiceId)listen()},350)}}
  synth.speak(u)
 }
 function show(item,fix=''){
@@ -82,7 +83,7 @@ function show(item,fix=''){
 }
 function lock(flag){
  busy=flag
- for(const key of ['send','answer','again','slow','help'])el(key).disabled=flag
+ for(const key of ['send','answer','again','slow','help','practice'])el(key).disabled=flag
  el('mic').disabled=flag&&!auto
 }
 const privateText=/@|https?:|www\.|(?:\d[\s-]*){5}|direcci[oó]n|tel[eé]fono|apellido|mi colegio|mi escuela|me llamo|vivo en|contraseña|correo|whatsapp|instagram|secreto|c[oó]digo postal|nombre completo/i
@@ -119,11 +120,12 @@ async function respond(s){
 function openRoom(name){
  ++turn;who=name;level=el('level').selectedIndex;topic=el('topic').selectedIndex;plan=guide(topic,level,who);history=[]
  el('choose').hidden=true;el('leave').hidden=el('room').hidden=false
- el('photo').classList.toggle('mateo',who==='Mateo');set('tag',who);mode()
+ el('photo').classList.toggle('mateo',who==='Mateo');set('tag',who);face.open(who);mode()
  set('mine','');set('notice',Rec?'':'Brug tastaturet. Denne browser mangler talegenkendelse.')
  el('mic').hidden=!Rec;state('Din tur');window.scrollTo(0,0);show(plan.first())
 }
 function leave(){
+ drill.close();face.close()
  ++turn;lock(false);stop();history=[];model?.destroy();model=null;current=null;plan=null
  el('answer').value='';for(const k of ['mine','line','fix','hint','notice'])set(k,'')
  el('choose').hidden=false;el('leave').hidden=el('room').hidden=true;check()
@@ -139,7 +141,7 @@ el('start').onclick=()=>{
 }
 document.querySelector('form').onsubmit=e=>{e.preventDefault();respond(el('answer').value.trim())}
 el('answer').onfocus=()=>{if(auto)stop()}
-document.onvisibilitychange=()=>{if(document.hidden)stop()}
+document.onvisibilitychange=()=>{if(document.hidden){drill.close();stop()}}
 window.onpagehide=()=>{if(group===2||group===3)leave()}
 if(group===2||group===3){
  el('gate').hidden=true;el('choose').hidden=false;el('level').selectedIndex=group-2;set('age',group===2?'6–8 år':'9–12 år')

@@ -1,5 +1,5 @@
 <!doctype html><html lang="da"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Tal med Luna og Mateo · HolaLuna</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 <header><a href="../">☀ HolaLuna</a><button id="leave" hidden>← Skift underviser</button><span id="age"></span></header>
 <main>
 <section id="gate"><h1>Hvem rejser med?</h1><p>Samtalerummet er til de to ældste grupper. Vælg din gruppe på forsiden.</p><a href="../">Til HolaLuna →</a></section>
@@ -12,8 +12,8 @@
 <p id="info" role="status">Guidet samtale er klar.</p><button id="ai" hidden>Aktivér fri AI-samtale</button>
 </section>
 <section id="room" hidden>
-<div id="photo"><strong id="tag"></strong><span id="state" role="status"></span></div>
-<article>
+<div id="photo"><canvas id="face" width="768" height="1024" aria-hidden="true"></canvas><strong id="tag"></strong><span id="state" role="status"></span></div>
+<article><div id="chat">
 <small id="mode"></small>
 <p id="mine"></p><div id="fix" hidden></div>
 <h2 id="line" lang="es" aria-live="polite"></h2>
@@ -22,8 +22,16 @@
 <button id="mic" class="primary"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v5M8 22h8"/></svg><span id="mictext">Tal spansk</span></button>
 <form><input aria-label="Dit svar på spansk" id="answer" lang="es" autocomplete="off" maxlength="200" placeholder="Eller skriv på spansk …"><button id="send">Send</button></form>
 <p id="notice" role="status"></p>
-</article></section>
+<button id="practice">◉ &nbsp; Øv din udtale</button></div>
+<div id="studio" hidden><small>UDTALE · LYT OG PRØV</small>
+<select id="phrase" lang="es" aria-label="Vælg udtryk"></select>
+<h2 id="stress" lang="es"></h2><p id="tip"></p>
+<div class="tools"><button id="example">▷ Hør eksempel</button><button id="slower">Langsomt</button><button id="replay" hidden>▷ Hør mig selv</button></div>
+<p id="response" role="status"></p>
+<p class="fine">Spørg en voksen først. Optagelsen bliver på enheden og slettes, når du skifter øvelse eller lukker den. Sammenligningen af lyd og tempo er vejledende. Stemmer og baggrundsstøj kan påvirke den.</p>
+<button id="record" class="primary">Optag mit forsøg</button>
+<div class="tools"><button id="resume">← Samtale</button><button id="nextSound">Næste →</button></div></div></article></section>
 <footer>Brug fantasien, og hold private oplysninger for dig selv. HolaLuna gemmer ikke samtalen. Browserens taletjenester kan sende lyd eller tekst til deres udbyder.</footer>
 </main>
 <dialog><h2>Vil du tale med mikrofon?</h2><p>Spørg en voksen først. Din browser kan sende din stemme til en taletjeneste. Sig aldrig dit navn, adresse eller telefonnummer.</p><p>Efter hvert svar åbner mikrofonen igen, indtil du trykker Stop. Du kan også bare skrive.</p><button id="start" class="primary">Start samtale</button> <button id="cancel">Skriv i stedet</button></dialog>
-<script src="practice.js"></script><script src="room.js"></script></html>
+<script src="practice.js"></script><script src="face.js"></script><script src="sound.js"></script><script src="room.js?v=2"></script><script src="drill.js"></script></html>
