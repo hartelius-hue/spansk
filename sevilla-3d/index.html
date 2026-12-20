@@ -19,11 +19,14 @@ header,footer,.row,nav,button,form{display:flex;align-items:center;gap:8px}heade
 @media(max-width:720px){header{gap:3px}#mix summary,#sound{padding:7px;font-size:12px}#district{font-size:12px;bottom:70px}header strong{font-size:16px}nav button{padding:6px 5px}#progress{font-size:11px}}
 @media(max-width:560px){header{flex-wrap:wrap;height:87px;justify-content:space-evenly}header nav{order:5;width:100%;justify-content:center;padding:1px}#world{height:calc(100dvh - 144px)}#district{bottom:8px;left:45%;transform:none;max-width:32%}.pad{gap:2px;grid-template-columns:repeat(3,36px)}.pad button{min-width:36px}}
 @media(orientation:portrait){#world:not(.busy) #canvas{object-fit:cover}#world.busy #canvas{object-fit:cover;object-position:30% center}}
+#phrase{margin:auto;padding:6px 12px;color:#075e55;background:#e1f3ea;font-size:15px}
+footer:has(#phrase:not([hidden])) #hint,footer:has(#phrase:not([hidden])) small{display:none}
+@media(max-width:620px){#phrase{font-size:11px;padding:4px}#district{left:50%;transform:translateX(-50%);max-width:49%;bottom:108px}#world{min-height:270px}}
 </style>
 <header><a href="../" style="color:inherit;text-decoration:none" aria-label="Tilbage til HolaLuna"><strong>‹ Hola<b>Luna</b><em>Sevilla i 3D</em></strong></a><nav><button class="sel">☀ Sol</button><button>☾ Nat</button><button>✦ Fiesta</button></nav><div class="row"><button id="sound" aria-pressed="false" title="Slå byens lyde til eller fra">Tænd lyd</button><details id="mix"><summary aria-label="Lydindstillinger">♫ ▾</summary><div><label for="volume">Byens lydstyrke</label><input id="volume" type="range" min="0" max="100" value="60"><label><input id="radio" type="checkbox" checked>Radio i gaderne</label><small id="soundNote">Lydene skifter med stedet og dæmpes under samtaler.</small><a href="lyd/kilder.txt" target="_blank" rel="noopener">Lydkilder og licenser</a></div></details></div><div id="progress">★ 0 / 5</div></header>
-<div id="world"><canvas id="canvas" width="1152" height="648" tabindex="0"></canvas><div id="places"></div><div class="pad"><span></span><button data-d="0,-1">↑</button><span></span><button data-d="-1,0">←</button><button data-d="0,1">↓</button><button data-d="1,0">→</button></div><select id="district" aria-label="Besøg et område" disabled><option value="">Flere steder …</option><option value="0">Triana</option><option value="1">Real Alcázar</option><option value="2">Parque de María Luisa</option><option value="3">Santa Cruz</option><option value="4">Langs floden</option></select><div class="tools"><button id="over">Bykort</button><button id="home">Hjem</button><button id="plus">+</button><button id="minus">−</button></div><div id="status">Vi bygger Sevilla …</div>
+<div id="world"><canvas id="canvas" width="1152" height="648" tabindex="0"></canvas><div id="places"></div><div class="pad"><span></span><button data-d="0,-1">↑</button><span></span><button data-d="-1,0">←</button><button data-d="0,1">↓</button><button data-d="1,0">→</button></div><select id="district" aria-label="Besøg et område" disabled><option value="">Byliv og steder …</option><optgroup label="Byliv"><option value="5">Caféen</option><option value="6">Frugtboden</option><option value="7">Børn spiller bold</option><option value="8">Duer på torvet</option><option value="9">Hunden</option><option value="10">Følg cyklisten</option><option value="11">Følg løbehjulet</option><option value="12">Følg scooteren</option><option value="13">Katten i Triana</option><option value="14">Maleren ved floden</option></optgroup><optgroup label="Områder"><option value="0">Triana</option><option value="1">Real Alcázar</option><option value="2">Parque de María Luisa</option><option value="3">Santa Cruz</option><option value="4">Langs floden</option></optgroup></select><div class="tools"><button id="over">Bykort</button><button id="home">Hjem</button><button id="plus">+</button><button id="minus">−</button></div><div id="status">Vi bygger Sevilla …</div>
 <section id="panel" hidden><div class="row"><div><div id="name"></div><small id="tip"></small></div><button id="close" aria-label="Luk samtale">✕</button></div><div id="previous"></div><div id="bubble"><h2 id="line" lang="es"></h2><small id="da"></small><button id="listen">▷ Hør igen</button></div><div id="answers"></div><form id="form"><input id="reply" placeholder="Skriv på spansk" aria-label="Mit svar" autocomplete="off" maxlength="160"><button class="primary">Svar</button></form><div id="feedback" aria-live="polite"></div><div class="row"><button id="mic">● Tal spansk</button><button id="repeat">Langsomt</button></div><small id="privacy">Brug øvesvar. Browserens taletjeneste kan modtage lyd, når du aktiverer mikrofonen.</small><button id="next" class="primary" hidden>Til byen</button></section></div>
-<footer><button class="friend" id="luna"><i class="face"></i>Luna</button><div><div id="hint">Træk for at dreje · Brug pilene til at flytte dig</div><small>Tryk på Luna eller Mateo i byen. Besøg fem steder for at samle stempler.</small></div><button class="friend" id="mateo"><i class="face boy"></i>Mateo</button></footer>
+<footer><button class="friend" id="luna"><i class="face"></i>Luna</button><div><button id="phrase" hidden lang="es"></button><div id="hint">Træk for at dreje · Brug pilene til at flytte dig</div><small>Tryk på Luna eller Mateo i byen. Besøg fem steder for at samle stempler.</small></div><button class="friend" id="mateo"><i class="face boy"></i>Mateo</button></footer>
 <script>
 const $=id=>document.getElementById(id), places=[
 ['Puente de Triana',21,15,'Broen forbinder Triana med centrum. Se efter båden under broen.',[
@@ -92,9 +95,9 @@ function display(es,da,choices,fn,emotion=0){
  for(let id of ['form','mic','privacy'])$(id).hidden=!fn
  $('next').hidden=!!fn;$('panel').scrollTop=0;say(es,false,emotion)
 }
-function closePanel(){halt();place=-1;$('panel').hidden=true;$('world').classList.remove('busy');cmd('view',view);$('hint').textContent=done.size===5?'¡Bravo! Alle fem stempler er dine.':'Træk for at dreje · Brug pilene til at flytte dig'}
+function closePanel(){halt();place=-1;showPhrase();$('panel').hidden=true;$('world').classList.remove('busy');cmd('view',view);$('hint').textContent=done.size===5?'¡Bravo! Alle fem stempler er dine.':'Træk for at dreje · Brug pilene til at flytte dig'}
 function openPlace(i){
- $('next').textContent='Til byen';$('next').onclick=closePanel;cmd('move',0,0);place=i;who=i===6?1:i===5?0:i%2;step=0;context={};$('previous').textContent=''
+ $('next').textContent='Til byen';$('next').onclick=closePanel;cmd('move',0,0);place=i;showPhrase();who=i===6?1:i===5?0:i%2;step=0;context={};$('previous').textContent=''
  $('panel').hidden=false;$('world').classList.add('busy');$('name').textContent=places[i][0];$('tip').textContent=i<5?places[i][3]:i===5?'En tur med Luna':'I isboden med Mateo'
  $('hint').textContent='Svar med stemmen, tastaturet eller en knap';cmd('view',i)
  if(i<5)quiz();else if(i===5)luna();else mateo()
@@ -195,10 +198,19 @@ const keys={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],w:[
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closePanel();if(place<0&&!e.target.matches("input,select")&&keys[e.key]){e.preventDefault();cmd('move',...keys[e.key])}},true)
 document.addEventListener('keyup',e=>{if(keys[e.key])cmd('move',0,0)},true)
 window.onblur=()=>cmd('move',0,0)
+const phrases=['Toman café en la terraza.','Vende naranjas.','Juegan al fútbol.','Las palomas vuelan.','El perro mueve la cola.','Va en bicicleta.','Va en patinete.','Va en moto.','El gato pasea por Triana.','La artista pinta la torre.']
+const translations=['De drikker kaffe på terrassen.','Han sælger appelsiner.','De spiller fodbold.','Duerne flyver.','Hunden logrer.','På cykel.','På løbehjul.','På scooter.','Katten går rundt i Triana.','Kunstneren maler tårnet.']
+function showPhrase(){
+ const i=Number($('district').value)-5
+ $('phrase').hidden=i<0||place>=0
+ if(i>=0){$('phrase').textContent='▷ '+phrases[i];$('phrase').title=translations[i];$('phrase').onclick=()=>say(phrases[i],true)}
+}
+$('district').addEventListener('change',showPhrase)
+for(const id of ['home','over'])$(id).addEventListener('click',()=>$('phrase').hidden=true)
 </script><script>
 </script><script src="byliv.js"></script><script>const rawFetch=window.fetch.bind(window)
 window.fetch=async (url,...args)=>{
- if(typeof url==='string' && url.endsWith('index.pck'))return rawFetch('index.pck?v=byliv1',...args); if(typeof url==='string' && url.split('/').pop()==='index.wasm'){
+ if(typeof url==='string' && url.endsWith('index.pck'))return rawFetch('index.pck?v=byliv2',...args); if(typeof url==='string' && url.split('/').pop()==='index.wasm'){
   const res=await rawFetch('godot.bin')
   if(!res.ok)throw Error('Godot: '+res.status)
   return new Response(res.body.pipeThrough(new DecompressionStream('gzip')),{headers:{'Content-Type':'application/wasm'}})
